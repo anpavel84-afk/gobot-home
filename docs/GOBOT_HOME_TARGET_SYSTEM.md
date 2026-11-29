@@ -1,5 +1,18 @@
 # GoBot Home — целевая система и спецификация продукта
 
+**Owner screen direction, 2026-11-29:** ordinary standby is a quiet landscape
+with large local time, date and home weather, not a permanently visible face.
+Activation reveals the face immediately; listening/thinking/actual speech retain
+their existing state semantics. Timers, alarms, mute and faults remain explicit.
+An optional answer image replaces the face only after decoding; failure keeps
+the face, including during expert narration. Native device image support must
+include bounded asset delivery/decoder/render ACK rather than scene_sent alone.
+Standby never opens a voice/model session or starts image generation. Refresh
+weather through the existing home source/cache separately from conversation;
+never show illustrative or tomorrow's values as current. The browser candidate
+adds clock_weather as an opt-in presentation. Native v421 does not implement
+this mode; its firmware integration/build/install remain separate acceptance.
+
 **Sophia test-mode correction, 2026-11-24:** a completed timer briefly shows its
 expiry (eight seconds from deadline), then restores the face or another running
 timer. Durable history and alarm delivery are independent of this presentation

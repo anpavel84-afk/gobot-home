@@ -41,7 +41,7 @@ class DeviceSkin(Strict):
     mouth:Literal['default','smile','neutral','small']='default'
     animation_intensity:float=Field(default=.6,ge=0,le=1,allow_inf_nan=False)
     reduced_motion:bool=False
-    idle_screen:Literal['face','clock','image']='face'
+    idle_screen:Literal['face','clock','image','clock_weather']='face'
 
 class FeedbackPreferences(Strict):
     enabled:bool=True

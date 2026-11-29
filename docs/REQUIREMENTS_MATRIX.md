@@ -1,5 +1,14 @@
 # Матрица фактического состояния — v0.3 DRAFT, Realtime/Family дополнения
 
+## Standby landscape and answer visuals — 2026-11-29 candidate
+
+| Requirement | Actual implementation | Remaining |
+|---|---|---|
+| Standby: time/date/home weather; activation: face | Opt-in clock_weather in shared DeviceRenderer and existing appearance selector; two Node suites + 51 pytest pass, real Edge paint inspected | Not deployed; no automatic fresh-weather polling yet |
+| Current home weather only | Cache from validated current weather frame; 30-minute freshness, city/profile/turn guards; no forecast substitution | Periodic scoped Brain cache/source refresh and native snapshot transport |
+| Expert answer images on physical LCD | Existing server worker and browser decoder callbacks | Native v421 lacks bounded asset decode/render ACK; not accepted on hardware |
+| Physical standby | Requirement and shared composition prepared | Native patch/build/install not done; prior Owner no-flash instruction remains |
+
 ## Sophia timer completion and diagnostics — installed bd3a9cd, 2026-11-24
 
 | Requirement | Implementation / evidence | Remaining |
