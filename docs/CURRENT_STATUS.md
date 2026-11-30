@@ -1,5 +1,45 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Установлен native standby v422 — 29 ноября 2026
+
+На физической Spotpear установлена **0.4.22-dev-sophia-standby-v4**,
+SHA256 **262a3137094fc7c9af4eacd6e0bfb616639522ff08a9944eb28d6a1f7e069644**.
+Подтверждены запись/ROM verify, UART новой версии, Wi-Fi/enrolled=1,
+muted=0, phase=0, upload=0. App-only установка 0x20000 сохранила partition/OTA;
+NVS, enrollment, assets и резервный слот не читались/не записывались.
+Три factory backups и точный v421 rollback проверены до записи.
+
+Сервер фактически загружен с **5221103a2ba230abdb2e61545228a65afd9f6c41**.
+Brain/Gateway и админка доступны; колонка ready. Получены настоящие
+standby_display capability и native renderer ACK: **supported=true,
+rendered=true, weather_available=true, source_status=received, error=null**.
+Это программное подтверждение кадра, не фотография LCD. Новое ожидание —
+локальный пейзаж, часы/дата и текущая домашняя погода; активация использует
+прежнее лицо. Человеческая проверка вида LCD, wake→лицо и разговора после
+установки ещё не выполнена. WakeNet/аудио/touch/Stop/Mute не менялись.
+
+Финальный бесплатный Windows gate: **1990 PASS, 2 SKIP** (86 файлов),
+дополнительная проверка окончательных manifest/hash pins: **30 PASS**.
+Native state/control/renderer ASan/UBSan и сборка offline прошли.
+После WAL-aware backups и рестарта совпали профили, политики, финансовые
+журналы, таймеры и постоянный архив. Диагностика включена, dropped_events=0,
+error=null. Автоматических платных модельных вызовов **0**, квоты не менялись.
+Во время server stop наблюдалось переходное несовпадение process manifest;
+повторный read-only status подтвердил полную остановку, затем выполнен один
+обычный start. Защита процесса не отключалась, write прошивки был один.
+
+Доказательства: [installation receipt](evidence/sophia-native-standby-install-20261129.json),
+[build provenance](evidence/sophia-standby-build-20261129.json),
+[native contract/install/rollback](../firmware/spotpear/host/SOPHIA_STANDBY_V422.md).
+Точный app rollback: тот же `tools/sophia_standby_app_install.py`, обратная
+пара v422→v421 (2e0898e7…), текущая версия v422, сначала files-only, затем
+один execute после idle/identity/backup/Mute guards и остановки owned Gateway.
+Частная инструкция PLAN: `HOST-INTEGRATOR-private/standby-v422-ROLLBACK.md`;
+source-only server rollback сохранён рядом с WAL-aware backup, без отката БД.
+Expert answer images на LCD всё ещё не реализованы: это отдельная задача,
+не следует считать пейзаж decoder/render delivery изображений ответа.
+Master и два прежних WIP-файла не изменялись.
+
 ## Owner разрешил установку standby v422 — подготовка 29 ноября
 
 Прямое разрешение «давай перепрошивай колонку, мне нравится» отменяет прежний
