@@ -19,6 +19,7 @@ from websockets.asyncio.client import connect
 
 from sophia_audio import PcmRing, OrderedOpus, ContinuousPcm24
 from sophia_timer import SophiaTimerOutput
+from sophia_standby import SophiaStandby
 
 
 # The Brain's existing 200 ms wall-clock guard does not discard microphone
@@ -137,6 +138,7 @@ class SophiaConnection:
                       'invalid_admission_status': 0, 'stale_admission_status': 0,
                       'admission_receipt': None, 'discarded_admission_receipts': 0}
         self.timers = SophiaTimerOutput(self)
+        self.standby = SophiaStandby(self)
 
     def queue_capture_boundary(self, stage, **fields):
         data = {'type': 'telemetry', 'event': 'capture_boundary', 'stage': stage,
@@ -457,6 +459,7 @@ class SophiaConnection:
             self.device_mute_snapshot(ack, initial=True)
             self.stats['device_protocol_confirmed'] = True
             self.timers.configure(hello)
+            self.standby.configure(hello)
             self.stats['interruption_protocol'] = (
                 'wake_touch_v1' if ack.get('interruption') == 'wake_touch_v1' else None)
             receiver = self.spawn(self.receive())
@@ -563,7 +566,7 @@ class SophiaConnection:
             kind = obj.get('type')
             if kind in {'gobot_host_wake', 'gobot_host_touch', 'gobot_host_mute',
                         'gobot_host_playback', 'gobot_host_ack', 'gobot_host_finish',
-                        'gobot_host_telemetry', 'gobot_host_stats', 'gobot_host_timer_ack'}:
+                        'gobot_host_telemetry', 'gobot_host_stats', 'gobot_host_timer_ack','gobot_host_standby_ack'}:
                 self.stats['device_control_messages'] += 1
                 self.stats['last_device_control_monotonic'] = time.monotonic()
                 self.stats['device_control_age_seconds'] = 0.
@@ -609,6 +612,8 @@ class SophiaConnection:
                 await self.receipt(obj)
             elif kind == 'gobot_host_timer_ack':
                 await self.timers.display_receipt(obj)
+            elif kind == 'gobot_host_standby_ack':
+                await self.standby.receipt(obj)
             elif kind == 'gobot_host_ack':
                 if obj.get('event') == 'ui_visible':
                     callback = obj.get('callback_monotonic_us')
@@ -924,6 +929,7 @@ class SophiaConnection:
             try:
                 await self.to_brain({'type': 'hello', 'source': 'device', 'offer': offer})
                 await self.timers.announce()
+                await self.standby.announce()
                 if self.device_mute_revision is not None:
                     # Reconnection uses the device's actual state. Register the
                     # correlated command before consuming old server state events.
@@ -944,6 +950,9 @@ class SophiaConnection:
         if self.transport_ending:
             return
         kind, data = event.get('type'), event.get('data', {})
+        if kind == 'standby_snapshot':
+            await self.standby.snapshot(data)
+            return
         if kind == 'visual_response':
             frame=data.get('presentation',{})
             if isinstance(frame,dict):

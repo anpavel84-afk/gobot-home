@@ -203,6 +203,8 @@ class DirectSession(NativeSession):
         self.mode_actions = ConversationModeActions(self)
         from .direct_timers import DirectTimers
         self.timers = DirectTimers(self)
+        from .direct_standby import DirectStandby
+        self.standby = DirectStandby(self)
         from .direct_capabilities import DirectCapabilities
         self.capabilities = DirectCapabilities(self)
 
@@ -2491,6 +2493,7 @@ class DirectSession(NativeSession):
             self.last_detach_reason = reason if reason in _DETACH_REASONS else 'other'
             self.attached = False
             self.timers.detach()
+            self.standby.detach()
             self._attachment_epoch += 1
             # This signal is separate from the bounded media queue. The API
             # terminates the actual subscriber even if its writer is blocked;
@@ -2678,6 +2681,7 @@ class DirectSession(NativeSession):
                 # Availability never changes phase, active input or output.
                 await self.publish_admission_status()
                 await self.refresh_home_context(now=now)
+                self.standby.tick()
                 if self.detached_expired(now):
                     await self.manager.close(self.id, self.offer.device_id, self.offer.client_id,
                                              self.offer.profile_epoch, 'detached_expired')
@@ -2721,6 +2725,7 @@ class DirectSession(NativeSession):
                 'home_context': self.home_context_status(),
                 'conversation_settings': self.capabilities.status(),
                 'timers': self.timers.status(),
+                'standby': dict(self.standby.stats),
                 'diagnostics': self.manager.journal.status(self.owner_test_binding),
                 'working_memory': self.memory_flow.status(),
                 'native_archive': self.memory_flow.archive_status(),

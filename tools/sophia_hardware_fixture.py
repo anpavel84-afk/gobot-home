@@ -110,8 +110,19 @@ class FixtureBrain:
         elif kind=='telemetry':
             # Production capture diagnostics may arrive here. Retain no payload,
             # PCM, text, keys or provider state in this cloud-free peer.
-            if obj.get('event') not in ('capture_boundary','playback_buffer_summary'):
+            if obj.get('event')=='timer_signal_metrics':
+                keys={'type','event','signal_samples','sample_rate','signal_hz','signal_peak','signal_rms','encoded_packets','not_acoustic_proof'}
+                if (set(obj)!=keys or obj.get('not_acoustic_proof') is not True or
+                    obj.get('signal_samples')!=8640 or obj.get('sample_rate')!=24000 or obj.get('signal_hz')!=660 or
+                    type(obj.get('encoded_packets')) is not int or not 0<=obj['encoded_packets']<=8 or
+                    any(type(obj.get(k)) not in (int,float) or not 0<=obj[k]<=32767 for k in ('signal_peak','signal_rms'))):
+                    raise ValueError('invalid_fixture_timer_signal_metrics')
+            elif obj.get('event') not in ('capture_boundary','playback_buffer_summary'):
                 raise ValueError('unsupported_fixture_telemetry')
+        elif kind=='standby_capabilities':
+            if set(obj)!={'type','display_supported'} or type(obj.get('display_supported')) is not bool:
+                raise ValueError('invalid_fixture_standby_capabilities')
+            self.standby_capabilities={'display_supported':obj['display_supported']}
         else:raise ValueError('unsupported_fixture_brain_command')
 
     async def sound(self,ident,seconds=.6):

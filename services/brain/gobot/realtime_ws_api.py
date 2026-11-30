@@ -461,6 +461,10 @@ def attach_brain_direct_voice(app, browser_manager, board_manager, auth, api_tok
                     elif kind == 'timer_capabilities' and hello['source'] == 'device':
                         session.timers.capabilities(obj)
                         await session.timers.refresh(force=True)
+                    elif kind == 'standby_capabilities' and hello['source'] == 'device':
+                        session.standby.configure(obj)
+                    elif kind == 'standby_display_ack' and hello['source'] == 'device':
+                        session.standby.receipt(obj)
                     elif kind in {'timer_alarm_ack','timer_output_activity','timer_display_ack'} and hello['source'] == 'device':
                         await session.timers.command(obj)
                     elif kind == 'telemetry' and hello['source'] == 'device':

@@ -11,7 +11,10 @@ Standby never opens a voice/model session or starts image generation. Refresh
 weather through the existing home source/cache separately from conversation;
 never show illustrative or tomorrow's values as current. The browser candidate
 adds clock_weather as an opt-in presentation. Native v421 does not implement
-this mode; its firmware integration/build/install remain separate acceptance.
+this mode. Owner subsequently approved installation: native v422 is built and
+verified against v421, with a scoped display-only snapshot/renderer ACK contract.
+See firmware/spotpear/host/SOPHIA_STANDBY_V422.md and CURRENT_STATUS for actual
+installation and physical acceptance; a built candidate alone is not installed.
 
 **Sophia test-mode correction, 2026-11-24:** a completed timer briefly shows its
 expiry (eight seconds from deadline), then restores the face or another running

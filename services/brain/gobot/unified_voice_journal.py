@@ -165,6 +165,8 @@ ENUMS = {
 NUMBERS |= {'duration_seconds'}
 BOOLEANS |= {'executed', 'replayed', 'needs_parameters'}
 BOOLEANS |= {'rendered', 'supports_visual', 'physical_output_confirmed'}
+BOOLEANS.add('weather_available')
+NUMBERS |= {'utc','observed_at','weather_icon'}
 NUMBERS |= {'revision','snapshot_revision','remaining_ms','duration_ms','deadline',
     'expires_at','visual_revision','signal_samples','signal_peak','signal_rms','signal_hz','encoded_packets','image_count'}
 IDS |= {'timer_id','alarm_id','claim_id','frame_id','error_fingerprint','request_event_id'}
@@ -243,6 +245,7 @@ EVENTS = {
     'input_audio_buffer.speech_started', 'input_audio_buffer.speech_stopped', 'error',
 }
 KINDS = {
+    'standby_snapshot','standby_receipt',
     'timer_snapshot','timer_alarm','timer_receipt','visual_response','visual_status','provider_error',
     'ready', 'closed', 'error', 'telemetry', 'provider_command', 'provider_event',
     'tool_request', 'tool_result', 'dialogue_turn', 'client_command', 'turn_complete',
@@ -286,6 +289,9 @@ def metadata(value, depth=0):
         if key in IDS:
             if (digest := _identifier(item)) is not None:
                 result[key] = digest
+        elif key in {'utc_offset_minutes','temperature_tenths'} and type(item) is int:
+            lo,hi=(-840,840) if key=='utc_offset_minutes' else (-1000,700)
+            if lo<=item<=hi:result[key]=item
         elif key in NUMBERS and type(item) in (int, float) and math.isfinite(item) and 0 <= item <= 1e15:
             result[key] = item
         elif key in BOOLEANS and type(item) is bool:

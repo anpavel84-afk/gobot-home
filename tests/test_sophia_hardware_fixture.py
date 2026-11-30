@@ -53,6 +53,7 @@ def test_fixture_full_handshake_echoes_current_device_revision_and_keeps_legacy(
                              gateway.latest_physical_mute_request is None, 2)
             assert gateway.device_mute_revision == revision
             assert brain.timer_capabilities == {'display_supported':False,'signal_supported':True}
+            assert brain.standby_capabilities == {'display_supported':False}
             assert not gateway.muted and not gateway.forward
             start_count = len(controls())
             assert start_count == (0 if revision is None else 1)
