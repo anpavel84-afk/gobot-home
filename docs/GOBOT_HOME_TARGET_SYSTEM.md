@@ -7,6 +7,10 @@ their existing state semantics. Timers, alarms, mute and faults remain explicit.
 An optional answer image replaces the face only after decoding; failure keeps
 the face, including during expert narration. Native device image support must
 include bounded asset delivery/decoder/render ACK rather than scene_sent alone.
+Native v423 now implements a bounded cached-JPEG path with separate decoded
+and framebuffer-rendered receipts, turn/local-context fences and safe diagram
+containment. See CURRENT_STATUS for actual deployment and human acceptance;
+this capability does not itself grant image generation or source permissions.
 Standby never opens a voice/model session or starts image generation. Refresh
 weather through the existing home source/cache separately from conversation;
 never show illustrative or tomorrow's values as current. The browser candidate

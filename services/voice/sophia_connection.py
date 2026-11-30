@@ -20,6 +20,7 @@ from websockets.asyncio.client import connect
 from sophia_audio import PcmRing, OrderedOpus, ContinuousPcm24
 from sophia_timer import SophiaTimerOutput
 from sophia_standby import SophiaStandby
+from sophia_visual import SophiaVisual
 
 
 # The Brain's existing 200 ms wall-clock guard does not discard microphone
@@ -139,6 +140,7 @@ class SophiaConnection:
                       'admission_receipt': None, 'discarded_admission_receipts': 0}
         self.timers = SophiaTimerOutput(self)
         self.standby = SophiaStandby(self)
+        self.visual = SophiaVisual(self)
 
     def queue_capture_boundary(self, stage, **fields):
         data = {'type': 'telemetry', 'event': 'capture_boundary', 'stage': stage,
@@ -460,6 +462,7 @@ class SophiaConnection:
             self.stats['device_protocol_confirmed'] = True
             self.timers.configure(hello)
             self.standby.configure(hello)
+            self.visual.configure(hello)
             self.stats['interruption_protocol'] = (
                 'wake_touch_v1' if ack.get('interruption') == 'wake_touch_v1' else None)
             receiver = self.spawn(self.receive())
@@ -511,6 +514,7 @@ class SophiaConnection:
         if not self.transport_ending:
             self.stats['input_open_before_cleanup'] = self.stats.get('input_open') is True
             self.stats['output_active_before_cleanup'] = self.output is not None
+        self.visual.invalidate()
         self.transport_ending = True
         self.cloud_ready.clear()
         self.stats['cloud_ready'] = False
@@ -566,7 +570,7 @@ class SophiaConnection:
             kind = obj.get('type')
             if kind in {'gobot_host_wake', 'gobot_host_touch', 'gobot_host_mute',
                         'gobot_host_playback', 'gobot_host_ack', 'gobot_host_finish',
-                        'gobot_host_telemetry', 'gobot_host_stats', 'gobot_host_timer_ack','gobot_host_standby_ack'}:
+                        'gobot_host_telemetry', 'gobot_host_stats', 'gobot_host_timer_ack','gobot_host_standby_ack','gobot_host_image_context','gobot_host_image_ack'}:
                 self.stats['device_control_messages'] += 1
                 self.stats['last_device_control_monotonic'] = time.monotonic()
                 self.stats['device_control_age_seconds'] = 0.
@@ -612,6 +616,10 @@ class SophiaConnection:
                 await self.receipt(obj)
             elif kind == 'gobot_host_timer_ack':
                 await self.timers.display_receipt(obj)
+            elif kind == 'gobot_host_image_context':
+                self.visual.context_received(obj)
+            elif kind == 'gobot_host_image_ack':
+                await self.visual.receipt(obj)
             elif kind == 'gobot_host_standby_ack':
                 await self.standby.receipt(obj)
             elif kind == 'gobot_host_ack':
@@ -663,6 +671,7 @@ class SophiaConnection:
         self.forward = False
         self.stats['input_open'] = False
         self.ring.set_blocked(True, reason=reason)
+        self.visual.invalidate()
         self.timers.fence(reason)
         if self.output is not None:
             self.output['cancel_pending'] = True
@@ -950,22 +959,27 @@ class SophiaConnection:
         if self.transport_ending:
             return
         kind, data = event.get('type'), event.get('data', {})
+        if kind == 'turn_started':
+            self.visual.invalidate(event.get('turn_id'))
+        elif kind in {'listening','followup'}:
+            self.visual.invalidate()
+        elif kind in {'stopped','muted','transport_disconnected','audio_cancel'}:
+            self.visual.invalidate()
         if kind == 'standby_snapshot':
             await self.standby.snapshot(data)
             return
         if kind == 'visual_response':
-            frame=data.get('presentation',{})
-            if isinstance(frame,dict):
-                # v421 has no negotiated asset decoder/render ACK. Preserve the
-                # face, expose this missing hop; never fake a presented receipt.
-                self.stats['visual_delivery']={'status':'unsupported',
-                    'reason':'device_visual_protocol_missing'}
-                images=frame.get('images')
-                await self.timers.notify({'type':'telemetry','event':'visual_delivery',
-                    'frame_id':frame.get('id'),'visual_type':frame.get('type'),
-                    'image_count':min(16,len(images)) if isinstance(images,list) else 0,
-                    'status':'unsupported','reason':'device_visual_protocol_missing',
-                    'not_acoustic_proof':True})
+            if not self.visual.supported:
+                frame=data.get('presentation',{})
+                if isinstance(frame,dict):
+                    images=frame.get('images')
+                    self.visual.stats.update(status='unsupported',error='device_visual_protocol_missing')
+                    await self.timers.notify({'type':'telemetry','event':'visual_delivery',
+                        'frame_id':frame.get('id'),'visual_type':frame.get('type'),
+                        'image_count':min(16,len(images)) if isinstance(images,list) else 0,
+                        'status':'unsupported','reason':'device_visual_protocol_missing','not_acoustic_proof':True})
+                return
+            self.visual.offer(event)
             return
         if kind == 'timer_snapshot':
             await self.timers.snapshot(data)
@@ -1363,6 +1377,7 @@ class SophiaConnection:
 
     async def stop(self, reason):
         self.forward = False
+        self.visual.invalidate()
         self.timers.fence(reason)
         if self.pending_interrupt is not None:
             self.pending_interrupt['wake'] = None

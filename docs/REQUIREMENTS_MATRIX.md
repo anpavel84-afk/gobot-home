@@ -6,7 +6,7 @@
 |---|---|---|
 | Standby: time/date/home weather; activation: face | Opt-in clock_weather in shared DeviceRenderer and existing appearance selector; two Node suites + 51 pytest pass, real Edge paint inspected | Not deployed; no automatic fresh-weather polling yet |
 | Current home weather only | Scoped DirectStandby shares existing WeatherClient; source at most every 15 minutes, 30-minute freshness; typed native snapshot and ACK; profile revocation checks after IO | Deployment and physical display acceptance below |
-| Expert answer images on physical LCD | Existing server worker and browser decoder callbacks | Native v421 lacks bounded asset decode/render ACK; not accepted on hardware |
+| Expert answer images on physical LCD | Existing two-stage worker plus v423 candidate: scoped cached JPEG delivery, native decode/CRC/render ACK, cancel/reconnect fences; 1964 compatibility tests PASS / 2 SKIP | Installation/free hardware image probe in CURRENT_STATUS; real expert voice + human visual acceptance separate |
 | Physical standby | v422 installed/ROM verified/UART boot; runtime 5221103; real native renderer ACK and current home weather received; protected data preserved; 1990 pytest PASS / 2 SKIP | Human LCD/wake→face/voice acceptance pending; expert image decoder still absent |
 
 ## Sophia timer completion and diagnostics — installed bd3a9cd, 2026-11-24

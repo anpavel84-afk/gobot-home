@@ -99,6 +99,19 @@ def safe_working_memory_status(value):
     return result
 
 
+def physical_image_receipt(session,obj):
+    turn=session.current
+    outcome=getattr(turn,'visual_outcome',None)
+    if (session.timer_scope_authorized() and turn and not turn.cancelled and
+        obj.get('turn_id')==turn.id and isinstance(outcome,dict) and outcome.get('asset_delivered') and
+        not outcome.get('presented') and obj.get('frame_id')==outcome.get('frame_id') and obj.get('evidence') in
+        {'native_framebuffer_invalidated','native_framebuffer_unchanged'}):
+        outcome['presented']=True
+        session.mark_turn(turn,'visual_presented')
+        return True
+    return False
+
+
 def attach_brain_direct_voice(app, browser_manager, board_manager, auth, api_token):
     managers = {'browser': browser_manager, 'device': board_manager}
     capture_lock = asyncio.Lock()
@@ -465,6 +478,8 @@ def attach_brain_direct_voice(app, browser_manager, board_manager, auth, api_tok
                         session.standby.configure(obj)
                     elif kind == 'standby_display_ack' and hello['source'] == 'device':
                         session.standby.receipt(obj)
+                    elif kind == 'image_display_ack' and hello['source'] == 'device':
+                        physical_image_receipt(session,obj)
                     elif kind in {'timer_alarm_ack','timer_output_activity','timer_display_ack'} and hello['source'] == 'device':
                         await session.timers.command(obj)
                     elif kind == 'telemetry' and hello['source'] == 'device':
