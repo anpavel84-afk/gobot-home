@@ -693,6 +693,7 @@ class SophiaConnection:
             self.stats['duplicate_device_activations'] = self.stats.get('duplicate_device_activations', 0)+1
             return False
         self.activation_events.append(key)
+        self.visual.invalidate() # A real new wake/touch is not a same-turn UI gap.
         if self.pending_interrupt is not None:
             self.stats['coalesced_device_activations'] = self.stats.get('coalesced_device_activations', 0)+1
             return False

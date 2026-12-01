@@ -63,12 +63,26 @@ async def run(args):
             await c.cloud_event({'type':'turn_started','turn_id':'fixture-turn','data':{}})
             await c.screen('thinking','Локальная проверка изображения. Без облака.')
             await wait_until(lambda:c.visual.accepting,5)
+            load_gate=asyncio.Event()
+            if not args.pause_image:load_gate.set()
+            async def load(asset):
+                await load_gate.wait()
+                return sample()
+            c.visual.loader=load
+            offer={'type':'visual_response','turn_id':'fixture-turn','data':{'presentation':{
+                'id':'fixture-image','images':[{'asset_id':'a'*64}], 'metadata':{'state':'ready','image_fit':'contain'}}}}
+            await c.cloud_event(offer)
+            if args.pause_image:
+                await wait_until(lambda:c.visual.stats['status']=='loading',3)
+                await c.screen('ready')
+                await wait_until(lambda:not c.visual.accepting,5)
+                if c.visual.frame is None:raise ValueError('same_turn_picture_lost_at_idle_gap')
+                report['same_turn_idle_gap_retained']=True
+                await c.screen('thinking')
+                await wait_until(lambda:c.visual.accepting,5)
             tone_task=asyncio.create_task(brain.sound('image-fixture-tone',3))
             await wait_until(lambda:c.output is not None,5)
-            async def load(asset):return sample()
-            c.visual.loader=load
-            await c.cloud_event({'type':'visual_response','turn_id':'fixture-turn','data':{'presentation':{
-                'id':'fixture-image','images':[{'asset_id':'a'*64}], 'metadata':{'state':'ready','image_fit':'contain'}}}})
+            load_gate.set()
             await wait_until(lambda:c.visual.stats['rendered'] and report['image_receipt'],12)
             report['native_image']=dict(c.visual.stats)
             report['image_during_output']=c.output is not None
@@ -107,4 +121,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--config',type=Path,default=ROOT/'data/hardware/gobot-v1/gateway.json')
     p.add_argument('--report',type=Path,required=True);p.add_argument('--seconds',type=int,default=100)
     p.add_argument('--asset',help='Optional unexpired public-source cached photo for Stage 2; no fetch/generation')
+    p.add_argument('--pause-image',action='store_true',help='Reproduce same-turn idle gap during a delayed asset read')
     p.add_argument('--execute',action='store_true');raise SystemExit(asyncio.run(run(p.parse_args())))

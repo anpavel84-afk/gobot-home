@@ -38,9 +38,17 @@ class SophiaVisual:
         accepting=obj.get('accepting')
         if type(accepting) is not bool or type(value) is not int or not 0<value<=2**32-1 or value<self.context:return
         if value==self.context and accepting==self.accepting:return
-        if value>self.context and not accepting:self.invalidate(self.turn)
+        if not accepting:
+            # Native Ready also occurs between two responses to the SAME
+            # question. Pause this transfer, retain its authorized turn/frame.
+            # Actual followup/new turn/Stop still calls invalidate separately.
+            if self.task and not self.task.done():self.task.cancel()
+            self.revision+=1
+            if self.frame:
+                self.stats['status']='paused'
+                self.c.spawn(self.observe(self.frame,self.turn,'paused','visual_context_paused'))
         self.context=value;self.accepting=accepting;self.pending=None;self.stats['rendered']=False
-        if self.frame:self.schedule()
+        if self.frame and accepting:self.schedule()
     def offer(self,event):
         frame=event.get('data',{}).get('presentation',{})
         if not isinstance(frame,dict) or event.get('turn_id')!=self.turn or not self.turn:return

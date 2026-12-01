@@ -139,6 +139,12 @@ class VisualIntent:
 class PresentationDecision:
     def detect(self,text):
         lower=text.strip().lower()
+        if re.search(r'\bне\s+хочу\s+(?:смотреть|посмотреть|видеть|увидеть)',lower):return None
+        # A public image request need not be phrased as an imperative. Normalize
+        # only this read-only presentation intent; never authorize generation.
+        desire=re.match(r'^(?:я\s+)?хочу\s+(?:посмотреть|увидеть)\s+(?:на\s+)?(.+)$',lower)
+        if desire:
+            return self.detect('покажи '+desire.group(1))
         if re.search(r'\bне\s+(?:показывай|покажи|показывать)|без\s+(?:картинок|изображений|фото)',lower):return None
         if re.search(r'(?:какая|как\w*|покажи|что).{0,35}погод|^погода\??$',lower):return VisualIntent('weather')
         if re.search(r'что (?:сейчас )?играет|текущ\w* трек|покажи.*(?:плеер|музык)',lower):return VisualIntent('music')

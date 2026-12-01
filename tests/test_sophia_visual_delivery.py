@@ -73,10 +73,32 @@ def test_local_listening_barrier_keeps_image_until_thinking_and_then_invalidates
             assert not events(c)
             v.context_received({'context':3,'accepting':True});await sent(v)
             before=len(events(c));v.context_received({'context':4,'accepting':False})
+            v.invalidate('new-user-question')
             v.context_received({'context':4,'accepting':True});await asyncio.sleep(.03)
             assert len(events(c))==before and v.frame is None
         finally:await finish(c)
     asyncio.run(run())
+
+def test_same_turn_idle_gap_retains_found_photo_and_resumes_under_new_native_context():
+    async def run():
+        c,v=await configured();gate=asyncio.Event()
+        async def load(asset):await gate.wait();return jpeg()
+        v.loader=load
+        try:
+            v.offer(frame());await asyncio.sleep(.01)
+            v.context_received({'context':3,'accepting':False})
+            assert v.frame is not None and v.turn=='turn' and not events(c)
+            gate.set();v.context_received({'context':3,'accepting':True});await sent(v)
+            assert all(e['context']==3 for e in events(c))
+            assert events(c)[-1]['type']=='gobot_host_image_end'
+        finally:await finish(c)
+    asyncio.run(run())
+
+@pytest.mark.parametrize('text',['Я хочу посмотреть на лису','Хочу увидеть лису'])
+def test_natural_public_visual_desire_is_explicit_without_new_generation_permission(text):
+    from gobot.presentation import PresentationDecision
+    assert PresentationDecision().detect(text).kind=='image'
+    assert PresentationDecision().detect('Не хочу посмотреть на лису') is None
 
 @pytest.mark.parametrize('raw',[b'bad',b'x'*65537,jpeg((241,240))],ids=['corrupt','oversize','dimensions'])
 def test_bad_assets_are_bounded(raw):

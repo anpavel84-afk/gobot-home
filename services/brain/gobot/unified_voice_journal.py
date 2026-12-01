@@ -174,6 +174,8 @@ ENUMS['state'] |= {'expired','clear','started','finished','suppressed','unknown'
 ENUMS['audio_role'].add('timer_alarm')
 ENUMS['status'] |= {'unsupported','sent','decoded','presented'}
 ENUMS['status'] |= {'rendered','loading','unconfirmed'}
+ENUMS['status'].add('paused')
+ENUMS['name'].add('visual_request')
 NUMBERS.add('decode_us')
 ENUMS['visual_type'] = {'image_card','image_gallery','info_card','timer_widget',
     'weather_card','status_card','music_card','rich_answer'}
@@ -222,6 +224,7 @@ CODES |= {'invalid_timer_arguments', 'invalid_timer_duration', 'timer_duration_s
     'timer_action_not_executed', 'capability_disabled_by_owner', 'confirmed_user_command_required'}
 CODES |= {'device_visual_protocol_missing','realtime_provider_error'}
 CODES |= {'native_image_failed','image_delivery_failed','native_image_receipt_missing'}
+CODES |= {'explicit_visual_request_required','visual_context_paused'}
 EVENTS = {
     'visual_delivery','timer_signal_metrics','scene_changed',
     'cloud_ready', 'first_audio_packet', 'expert_job_accepted', 'cached_cue_queued',
