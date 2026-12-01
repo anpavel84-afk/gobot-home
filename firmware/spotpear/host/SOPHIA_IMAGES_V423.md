@@ -38,6 +38,11 @@ or a higher-priority timer/notice clears the picture and advances the fence.
 An old context or non-increasing transfer revision cannot display an old asset.
 A new transport clears buffers and resets transfer revisions while advancing
 the local context. A new question/Stop/transport loss cancels the Gateway task.
+Server correction 86c973b retains the current turn's frame across a native Ready
+gap between responses, while cancelling its old-context transfer. On a later
+accepting context it reads/re-delivers the same local asset; this is never a
+new paid generation attempt. A real new activation/followup/turn/Stop still
+invalidates the frame. This pause/recovery was replayed on the physical v423.
 
 Native stages a bounded JPEG in PSRAM, validates sequence, full size, CRC32,
 baseline SOF segment bounds and exact 240×240 dimensions. It uses the already
