@@ -15,6 +15,15 @@
       if(avatarFallback(frame)){if(this.visual?.images?.length)return false;this.visual=null;this.scene=null;this.gallery=[];this.galleryAt=null;return false;}
       if(frame.metadata?.visual_stage&&this.visual?.metadata?.visual_stage&&(frame.metadata.visual_revision||0)<(this.visual.metadata.visual_revision||0))return false;
       this.visual=frame;this.visualAt=this.clock();this.returnAt=null;
+      const weather=frame.metadata?.weather,facts=frame.metadata?.facts;
+      if(frame.type==='weather_card'&&frame.metadata?.state==='ready'&&weather?.kind==='current'&&
+        this.profile.weather?.enabled&&weather.place===this.profile.weather.location_name&&
+        facts?.temperature!==undefined&&String(facts.temperature).trim()!==''&&
+        Number.isFinite(Number(facts.temperature))&&Number(facts.temperature)>=-100&&Number(facts.temperature)<=70&&
+        Number.isFinite(Number(facts.observed_at))&&Number(facts.observed_at)>0&&Number(facts.observed_at)<=this.clock()/1000+300){
+        this.standbyWeather={temperature:Number(facts.temperature),observedAt:Number(facts.observed_at),
+          place:weather.place,timezone:weather.timezone,icon:weather.icon};
+      }
       if(frame.metadata?.facts?.presentation_group==='answer_characters'){
         this.gallery=this.gallery||[];if(!this.gallery.some(item=>item.id===frame.id))this.gallery.push(frame);
         this.galleryAt=this.clock()+5000;
@@ -158,6 +167,26 @@
       if(kind==='fog')for(const yy of [18,25])this.line([[-24,yy],[24,yy]],'#9cafb7',2);
       c.restore();
     }
+    standby(manager){
+      const c=this.ctx,now=new Date(manager.clock()),weather=manager.standbyWeather;
+      const home=this.profile.weather?.enabled&&weather?.place===this.profile.weather.location_name;
+      const fresh=home&&
+        manager.clock()/1000-weather.observedAt<=1800&&manager.clock()/1000>=weather.observedAt-300;
+      let options={};
+      if(home&&weather.timezone){try{new Intl.DateTimeFormat('ru-RU',{timeZone:weather.timezone}).format(now);options.timeZone=weather.timezone;}catch(_){}}
+      const hour=Number(now.toLocaleTimeString('en-GB',{...options,hour:'2-digit',hour12:false})),night=hour<6||hour>=19;
+      c.fillStyle=night?'#101C30':'#173B45';c.fillRect(0,0,240,240);
+      this.circle(185,55,31,night?'#283B58':'#315B5C');
+      this.circle(185,55,13,night?'#C9D7E8':'#EFC98F');
+      // Local vector scenery, never a generated/fetched image or weather claim.
+      for(const [y,color] of [[172,night?'#172D3A':'#24504F'],[207,night?'#1D3D45':'#30635B']]){
+        c.beginPath();c.moveTo(0,y);c.bezierCurveTo(80,y-48,155,y+30,240,y-16);c.lineTo(240,240);c.lineTo(0,240);c.closePath();c.fillStyle=color;c.fill();
+      }
+      this.text(now.toLocaleDateString('ru-RU',{...options,day:'numeric',month:'long'}),120,66,14,145,'#C6D9DD');
+      this.number(now.toLocaleTimeString('ru-RU',{...options,hour:'2-digit',minute:'2-digit'}),120,122,52,168,'#EEF5F4');
+      if(fresh){if(['sun','partly_cloudy','cloud','rain','storm','snow','fog','wind'].includes(weather.icon))this.weatherIcon(weather.icon,85,158,.5);this.number(Math.round(weather.temperature)+'°',139,167,27,90,'#A3E5CD');this.text(weather.place,120,193,12,144,'#C6D9DD');}
+      else this.text('Нет свежей погоды',120,166,13,156,'#C6D9DD');
+    }
     draw(manager,level=0,t=0){
       const c=this.ctx,p=this.profile;c.setTransform(p.display.width/240,0,0,p.display.height/240,0,0);c.clearRect(0,0,240,240);c.save();c.beginPath();c.arc(120,120,120,0,Math.PI*2);c.clip();c.fillStyle=p.skin.background;c.fillRect(0,0,240,240);
       const reduced=p.skin.reduced_motion||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -207,7 +236,8 @@
       else if(manager.scene&&['icon','info_card'].includes(manager.scene.scene_type)){
         const payload=manager.scene.visual_payload||{};if(!this.glyph(window.GoBotDesign?.data.icons[payload.icon]?payload.icon:manager.scene.visual_subject==='Результат'?'calculator':'sparkles',120,92,42))this.text('✦',120,107,42,100,p.skin.face_color);this.text(payload.title,120,149,17,168);
         if(manager.scene.visual_subject==='Результат'){const value=(payload.text||'').replace(/^Получается\s+/,'').replace(/\.$/,'');let size=19;while(size>10){c.font=`${size}px system-ui`;if(c.measureText(value).width<=170)break;size--;}c.font=`${size}px system-ui`;this.text(c.measureText(value).width>170?'Подробности в панели':value,120,178,size,170);}
-      }else if(state==='idle'&&p.skin.idle_screen==='clock'){this.number(new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),120,135,56,168,p.skin.face_color);}
+      }else if(state==='idle'&&p.skin.idle_screen==='clock_weather'){this.standby(manager);}
+      else if(state==='idle'&&p.skin.idle_screen==='clock'){this.number(new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),120,135,56,168,p.skin.face_color);}
       else if(state==='idle'&&p.skin.idle_screen==='image'&&this.wallpaper){c.drawImage(this.wallpaper,20,20,200,200);}
       else this.face(state,level,t);
       const running=manager.activeTimer?.();
