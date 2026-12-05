@@ -1,5 +1,38 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Установлено восстановление истёкшего transport — 5 декабря 2026
+
+Runtime **ace3bb2a9a90b37ff87463923ffd0fff970f248c**, firmware по UART
+**0.4.23-dev-sophia-images-v1**; прошивка не менялась. До обслуживания Gateway
+повторял `logical_conversation_closed`, физических Brain-сессий было 0.
+В журнале: receive timeout → detach → через час `detached_expired`. Исходная
+причина сетевого timeout не установлена; сам timeout не доказывает дефект Wi-Fi.
+Последующая блокировка объяснена стабильным ID, указывающим на used tombstone.
+Без host snapshots firmware по истечении 48 часов скрывает неподтверждённые
+часы, поэтому исчезнувший standby не означал откат установленного v423.
+
+После WAL-aware backup и серверной установки: **ready=true,
+capture_connected=true, generation_allowed=true**, standby **supported/rendered /
+weather_available=true, source_status=received, error=null**. Настоящий native
+renderer ACK получен; человеческий голосовой вопрос после обслуживания ещё
+не проверялся. Профили, политики, ledgers, таймеры, постоянный архив и два WIP
+сохранены. B pending_hangups=0 / unknown response usage=0 до и после;
+исторические 16 starts / 76 response attempts / 76 usage rows не обнулялись.
+C quarantine/reserve не менялись, финансовое разрешение не расширялось.
+Автоматических платных модельных проб **0**, настройка квот не менялась.
+
+Durable fix: полностью закрытый used device transport с `detached_expired`
+получает successor с новым ID и прежним разрешённым conversation scope, проходя
+все исходные fresh admission/pending-cost проверки. Закрытый экземпляр и его
+операции сохраняются. Явный close, closing, чужая identity и unknown usage не
+превращаются в разрешение. Проверено **110 бесплатными тестами**, включая
+запрет повторного PCM/response/CLI и существующие explicit-close tests.
+
+[Content-free evidence](evidence/sophia-expired-transport-recovery-20261205.json).
+Rollback — source-only к 86c973b по `ROLLBACK-SOURCE.txt` нового
+`HOST-INTEGRATOR-private/expired-session-server-update-*` checkpoint, с idle и
+owned-process guards; живые БД/расходы не откатывать. Master не менялся.
+
 ## Standby/voice outage — диагностика 5 декабря 2026
 
 До исправления: runtime 86c973b, весь stack running, но активных физических
