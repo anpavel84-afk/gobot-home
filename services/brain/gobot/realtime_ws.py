@@ -22,7 +22,7 @@ from collections import deque
 from copy import deepcopy
 from pathlib import Path
 from typing import Literal
-from uuid import uuid4
+from uuid import uuid4, uuid5, NAMESPACE_URL
 
 from pydantic import Field
 
@@ -2785,7 +2785,9 @@ class DirectRealtimeManager(RealtimeManager):
             offer = DirectOffer.model_validate(offer)
         async with self.lock:
             existing = self.sessions.get(offer.session_id)
-            if existing:
+            expired_parents = []
+            seen = set()
+            while existing:
                 if (existing.offer.device_id, existing.offer.client_id, existing.offer.profile_epoch,
                         existing.offer.conversation_id, existing.offer.client_kind,
                         existing.offer.owner_test_binding, existing.offer.developer_acceptance) != (
@@ -2796,11 +2798,28 @@ class DirectRealtimeManager(RealtimeManager):
                 if existing._closing:
                     raise ValueError('logical_conversation_closed')
                 if existing.closed:
+                    if (existing.source == 'device' and offer.client_kind == 'device' and
+                            existing.close_reason == 'detached_expired' and
+                            not existing._empty_detached_expired):
+                        # Completed local cleanup is proven by _closing=False.
+                        # Keep the used tombstone, history and all ledgers. The
+                        # successor below still passes every fresh admission
+                        # check, including unknown provider finalization.
+                        if existing.id in seen:
+                            raise ValueError('logical_session_successor_cycle')
+                        seen.add(existing.id);expired_parents.append(existing)
+                        successor = getattr(existing, '_expired_successor_id', None) or str(
+                            uuid5(NAMESPACE_URL, 'gobot:expired-successor:'+existing.id))
+                        offer = offer.model_copy(update={'session_id':successor})
+                        existing = self.sessions.get(successor)
+                        continue
                     if not (existing._empty_setup_failed or existing._empty_detached_expired):
                         raise ValueError('logical_conversation_closed')
-                    # Only proven-empty setup failure or detached expiry may
-                    # be replaced. Explicit/used/unknown closes stay tombstones.
+                    # Same-ID replacement remains proven-empty only. A used
+                    # detached expiry above gets a different ID; all explicit
+                    # or unknown closes remain non-recoverable tombstones.
                     existing = None
+                break
             if existing:
                 if existing.attached:
                     raise ValueError('microphone_source_already_attached')
@@ -2845,10 +2864,17 @@ class DirectRealtimeManager(RealtimeManager):
                 attempts.append(now)
                 session = self.session_factory(self, offer, profile, p)
                 self.sessions[session.id] = session
+            for parent in expired_parents:
+                parent._expired_successor_id = offer.session_id
         if reconnect:
-            return await reconnect.reattach()
+            result = await reconnect.reattach()
+            if expired_parents:
+                result.emit('logical_session_recovered', reason='detached_expired')
+            return result
         try:
             await session.initialize()
+            if expired_parents:
+                session.emit('logical_session_recovered', reason='detached_expired')
             return session
         except BaseException:
             await self.close(session.id, offer.device_id, offer.client_id, offer.profile_epoch, 'setup_failed')

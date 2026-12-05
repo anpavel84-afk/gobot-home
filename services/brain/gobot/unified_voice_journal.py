@@ -251,6 +251,7 @@ EVENTS = {
     'input_audio_buffer.speech_started', 'input_audio_buffer.speech_stopped', 'error',
 }
 KINDS = {
+    'logical_session_recovered',
     'standby_snapshot','standby_receipt',
     'timer_snapshot','timer_alarm','timer_receipt','visual_response','visual_status','provider_error',
     'ready', 'closed', 'error', 'telemetry', 'provider_command', 'provider_event',

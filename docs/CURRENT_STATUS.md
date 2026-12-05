@@ -1,5 +1,28 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Standby/voice outage — диагностика 5 декабря 2026
+
+До исправления: runtime 86c973b, весь stack running, но активных физических
+Brain-сессий нет. Gateway отвергается с `logical_conversation_closed`.
+Opted-in журнал содержит transport detach после receive timeout, затем close
+с reason `detached_expired` через час. Использованная логическая сессия осталась
+правильно закрытой, а постоянный ID шлюза каждый раз попадал в этот tombstone.
+UART **0.4.23-dev-sophia-images-v1**, Wi-Fi/enrolled=1, muted=0, phase=0,
+upload=0: это не подтверждение отката прошивки. Clock/weather перестали получать
+snapshots; через 48 часов неподтверждённый clock скрывается штатным firmware
+fallback. Поэтому старое лицо связано с отсутствием Brain, а не потерей v423.
+
+Подготовлен серверный successor для только device + полностью закрытого
+`detached_expired` использованного transport. Старый tombstone остаётся; новый
+экземпляр получает иной session ID, тот же разрешённый conversation scope и
+полные исходные admission/ACL/budget/pending-cost проверки. Gateway со старым
+стабильным ID разрешается в этот successor; явный close, closing, неизвестная
+причина и неизвестный расход не обходятся. Никакие пользовательские действия
+или платные реплики автоматически не воспроизводятся. Восстановление логируется
+как logical_session_recovered, не provider ACK. **110 бесплатных тестов PASS**,
+включая исходные explicit-close guards и отрицательную проверку pending usage.
+Установка и окончательная готовность фиксируются следующим checkpoint.
+
 ## Fox visual recovery установлено — 30 ноября 2026
 
 Runtime **86c973bc9a6a671fbc2a2dcb9d4172bcb53c2537**, прошивка **v423 без
