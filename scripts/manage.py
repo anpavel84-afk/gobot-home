@@ -62,12 +62,43 @@ def adopt_existing(manifest):
         result[name]=AdoptedWorker(p)
     return result
 
+class ManifestPublisher:
+    """A Windows sharing lock must not tear down four healthy services.
+
+    The manifest contains process identities, not a heartbeat. Publish only a
+    changed process set, preserve the last atomic file on sharing errors and
+    retry on the next supervisor tick. Never truncate the live control file.
+    """
+    def __init__(self,path,*,sleep=time.sleep):
+        self.path=path;self.sleep=sleep;self.last=None
+    def save(self,data):
+        payload=json.dumps(data,indent=2)
+        if payload==self.last and self.path.is_file():return True
+        temp=self.path.with_suffix('.tmp')
+        for attempt in range(6):
+            try:
+                temp.write_text(payload,encoding='utf-8')
+                temp.replace(self.path)
+                self.last=payload
+                return True
+            except PermissionError as error:
+                if getattr(error,'winerror',None) not in {5,32,33}:raise
+                if attempt<5:self.sleep(.05*(attempt+1))
+        return False
+
 def supervise(adopt=False):
     import psutil
     init();children=adopt_existing(json.loads((RUN/'processes.json').read_text())) if adopt else {};attempts={name:0 for name in PORTS};stopping=RUN/'stop.request';stopping.unlink(missing_ok=True)
+    publisher=ManifestPublisher(RUN/'processes.json');publish_deferred=False
     def save():
+        nonlocal publish_deferred
         data={'supervisor':{'pid':os.getpid(),'created':psutil.Process().create_time()},'workers':{n:{'pid':p.pid,'created':psutil.Process(p.pid).create_time(),'port':PORTS[n]} for n,p in children.items() if p.poll() is None}}
-        temp=RUN/'processes.tmp';temp.write_text(json.dumps(data,indent=2));temp.replace(RUN/'processes.json')
+        published=publisher.save(data)
+        if not published and not publish_deferred:
+            print(json.dumps({'event':'supervisor_manifest_deferred','reason':'windows_sharing_lock','workers_kept_running':True}),flush=True)
+        elif published and publish_deferred:
+            print(json.dumps({'event':'supervisor_manifest_recovered'}),flush=True)
+        publish_deferred=not published
     try:
         while not stopping.exists():
             for name in PORTS:

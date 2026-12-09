@@ -1,5 +1,24 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Повторное исчезновение standby — 9 декабря 2026, диагностика
+
+Рабочий HEAD 94d0fdf, прежний WIP сохранён. Фактический stack **partial**:
+Gateway/browser работают, Brain/Bridge/voice/images остановлены. Supervisor
+завершился с **PermissionError / WinError 5** при `processes.tmp.replace` →
+`processes.json`; его finally остановил всех четырёх работников. Это другая
+причина, чем исправленный detached_expired tombstone. На входе Gateway нет
+cloud_ready, поэтому нет standby snapshots и разговора.
+
+Исправление существующего supervisor: process manifest публикуется только при
+смене identities (это не heartbeat), Windows sharing/access locks получают
+шесть коротких попыток, затем публикация откладывается до следующего tick.
+Последний атомарный manifest остаётся целым, живые workers не завершаются из-за
+этой блокировки; defer/recover логируются без flooding. При исчезновении файла
+он создаётся заново. Другие классы ошибок не маскируются как sharing lock.
+**29 бесплатных тестов PASS**, включая настоящий Windows deny-delete handle,
+неизменность последнего manifest и успешную запись после освобождения handle.
+Никакие worker/API quotas не увеличены. Установка/готовность записываются ниже.
+
 ## Установлено восстановление истёкшего transport — 5 декабря 2026
 
 Runtime **ace3bb2a9a90b37ff87463923ffd0fff970f248c**, firmware по UART
