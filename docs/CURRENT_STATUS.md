@@ -1,5 +1,37 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Standby recovery и локальный fallback — 9 декабря 2026
+
+Серверный runtime **b6de432b9514c0433865e3f360144e13054dc85f** восстановлен:
+Brain/Bridge/voice/images запущены штатным supervisor. Gateway/browser при
+серверном восстановлении не перезапускались. Получен настоящий standby render
+ACK: supported/rendered/weather_available=true, source_status=received,
+error=null. Сбой WinError 5 публикации process manifest исправлен в b6de432;
+29 бесплатных Windows-тестов, включая удерживаемый deny-delete handle, PASS.
+WAL-aware backup проверен; профили, политики, ledgers, строки архива/таймеров
+и прежний WIP сохранены. Paid model probes=0, quota/policy writes=0.
+
+Подготовлен firmware **0.4.24-dev-standby-safe-v1**, app SHA256
+`7e79eea64f5cf02ecc8bd5c592b47727ca9b780ef937bc2d92b425ee910a4efc`,
+3719888 bytes. Пейзаж — локальная idle-сцена, а не право, выдаваемое host
+snapshot. До синхронизации и после 48h без подтверждения часов показывается
+`--:--` и «Нет связи»; старая погода скрывается после прежних 30min.
+Listening/Thinking/Speaking, mute, notices и таймеры сохраняют приоритет.
+Изменены ровно четыре файла кандидата: версия CMake/build_info, один predicate
+idle-отрисовки application.cc, bounded StandbyUi. Все прочие main sources,
+audio/wake/touch/image transport, SDK config и встроенные модели сохранены.
+
+Offline build в pinned IDF6.0.1/network=none: PASS. Native C++ ASan/UBSan
+state test и настоящий 240×240 renderer для unknown/fresh/expired/listening:
+PASS; unknown preview просмотрен. Это desktop-renderer, не фото LCD.
+37 бесплатных Python tests PASS (supervisor/startup/adoption + v423/v424
+manifest/install guards); esptool checksum/validation hash: valid, ESP32-S3.
+Точный двусторонний app-only installer v423 ↔ v424 подготовлен; NVS/OTA/assets
+не записываются. На этом checkpoint кандидат ещё **не установлен**;
+результат guarded USB install и готовность записываются следующим checkpoint.
+
+
+
 ## Повторное исчезновение standby — 9 декабря 2026, диагностика
 
 Рабочий HEAD 94d0fdf, прежний WIP сохранён. Фактический stack **partial**:

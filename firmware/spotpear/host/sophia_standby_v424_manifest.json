@@ -1,0 +1,69 @@
+{
+  "version": "0.4.24-dev-standby-safe-v1",
+  "candidate_app_sha256": "7e79eea64f5cf02ecc8bd5c592b47727ca9b780ef937bc2d92b425ee910a4efc",
+  "candidate_app_size": 3719888,
+  "baseline_version": "0.4.23-dev-sophia-images-v1",
+  "baseline_app_sha256": "b42116e8112d58f204b208220be41785d14a351102e766c0a50878c414ae6d49",
+  "baseline_app_size": 3719824,
+  "app_offset": "0x20000",
+  "app_slot_capacity": 4128768,
+  "app_slot_free": 408880,
+  "model": "wn10_sophia",
+  "detector_mode": "DET_MODE_95",
+  "sophia_model_embedded_once": true,
+  "audio_wake_touch_sources_unchanged": true,
+  "baseline_sources_preserved": true,
+  "unchanged_main_files": 1725,
+  "sdkconfig_sha256": "a7c620848fe34d7778085cc5fb2ed9ba531bf82900a5d5da1c6420cd68eff8f8",
+  "preparation_manifest_sha256": "1032252e4c2701c7b3b5fe3c313d71089a0b77997629232d364239ce1e01e249",
+  "candidate_sources": {
+    "CMakeLists.txt": "7bac236ff17a73611dc20683865cb8326bf9a89bd398876e4c62baa53b14f63a",
+    "main/gobot_build_info.h": "74433eeb9b445a0011689c1dcc1a7120507a6a43bd651e5bf20f8c7934062503",
+    "main/application.cc": "70dfc675725b8ec8d4be0b14bf2ad6cc84ee9092035bd3da21acc52b04e844fe",
+    "main/host_standby_ui.h": "29663ebb4698839c060e2699e5d538c194b5fea491cfb5e51a44f929bcb71490"
+  },
+  "protected_binary_hashes": {
+    "main/sophia_srmodels.bin": {
+      "sha256": "f3aaf5c6017dc7460e8acd58e2204b85692747b9b5d42e6a54ee831d9fdad415",
+      "size": 383508
+    },
+    "main/gobot_mww.tflite": {
+      "sha256": "cd71ebf787d9af060f5fefab01123d3a03b0152420cf143973c85206c59556a5",
+      "size": 131072
+    },
+    "build/partition_table/partition-table.bin": {
+      "sha256": "4811619cacae08ef2e0e71b7220c6033a346ca5da7ca179082408c963ef530b5",
+      "size": 3072
+    },
+    "build/ota_data_initial.bin": {
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+      "size": 8192
+    },
+    "build/bootloader/bootloader.bin": {
+      "sha256": "539b46b8147ce409b55dbff928afc86f0004b89e427cfc6cc3a46482ae269f98",
+      "size": 16496
+    },
+    "build/generated_assets.bin": {
+      "sha256": "fc5373dae7272d6346e43f526a49807eb31d9b3c5836b16be87b94b663ff83e0",
+      "size": 3732985
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "reason": null,
+    "elapsed_seconds": 360.14,
+    "network": "none",
+    "cpus": 2,
+    "memory": "4g",
+    "jobs": 2,
+    "flashed": false,
+    "log_sha256": "01f0433c38b25d67b20875ada25eb21f972d8a27688f4df96aaf37a694372b12"
+  },
+  "flashed": false,
+  "new_model_calls": 0,
+  "persistent_unknown_standby_native_test": true,
+  "candidate_version": "0.4.24-dev-standby-safe-v1",
+  "parent_manifest_sha256": "8c0219ddccff9b0904e8f15a9728145d41a3c365220e9b69b293cbf7dde14501",
+  "build_status": "passed",
+  "physical_status_at_build": "not_flashed"
+}
