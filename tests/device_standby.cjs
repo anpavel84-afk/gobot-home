@@ -1,0 +1,25 @@
+// Shared production renderer, deterministic data only; no microphone or API.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const texts=[];
+const ctx=new Proxy({measureText:t=>({width:String(t).length*7}),fillText:(text,x,y,max)=>texts.push({text,x,y,max})},{get:(o,k)=>k in o?o[k]:(()=>{})});
+const sandbox={window:{},Date,Intl,Math,Set,Map,Image:class{}};
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync('services/phone/dist/device-renderer.js','utf8'),sandbox);
+const {DeviceRenderer,SceneManager,defaults}=sandbox.window.GoBotDeviceRenderer;
+const profile=JSON.parse(JSON.stringify(defaults));profile.skin.idle_screen='clock_weather';profile.weather={enabled:true,location_name:'Test Home'};
+let now=Date.parse('2026-11-29T12:41:00Z');
+const manager=new SceneManager(profile,()=>now),renderer=new DeviceRenderer({getContext:()=>ctx},profile);
+const weather=(id,kind='current',place='Test Home')=>({id,type:'weather_card',images:[],metadata:{state:'ready',weather:{kind,place,timezone:'America/Sao_Paulo',icon:'rain'},facts:{temperature:'24.2',observed_at:String(now/1000)}}});
+manager.newTurn('one');manager.frame(weather('weather'),'one');manager.visual=null;manager.state='idle';
+renderer.draw(manager);assert(texts.some(x=>x.text==='09:41'));assert(texts.some(x=>x.text==='24°'));
+assert(texts.every(x=>x.max<=168&&x.y<=204));
+let face=0;renderer.face=()=>face++;
+manager.state='listening';renderer.draw(manager);assert.equal(face,1);
+manager.state='idle';now+=1801000;texts.length=0;renderer.draw(manager);
+assert(texts.some(x=>x.text==='Нет свежей погоды'));assert(!texts.some(x=>x.text==='24°'));
+manager.frame(weather('forecast','forecast'),'one');assert.equal(manager.standbyWeather.observedAt,(now-1801000)/1000);
+manager.frame(weather('other','current','Other City'),'one');assert.equal(manager.standbyWeather.place,'Test Home');
+assert.equal(manager.frame(weather('stale'),'old'),false);
+profile.weather.location_name='New Home';texts.length=0;manager.visual=null;renderer.draw(manager);assert(!texts.some(x=>x.text==='24°'));
+manager.timers.set('timer',{id:'timer',type:'timer_widget',metadata:{deadline:now/1000+60,duration_ms:60000}});
+texts.length=0;renderer.draw(manager);assert(texts.some(x=>x.text==='Таймер'));assert(!texts.some(x=>x.text==='Нет свежей погоды'));
+console.log('PASS standby: clock/timezone, home-only current weather, freshness, activation face, stale turn/profile guards.');

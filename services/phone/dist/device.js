@@ -25,7 +25,7 @@
       this.renderer.onImagePresented=(id,turn)=>{if(turn===this.turn&&this.enabled&&!document.hidden){const trace=window.GoBotClient.trace?.();trace?.mark('visual_presented');trace?.flush();activeVoice()?.visualPresented?.(id,turn);}};
       const hooks=window.GoBotHooks;
       hooks.onNativeClosed=({reason,message,error})=>{
-        if(['profile_changed','speaker_changed_or_uncertain'].includes(reason)){this.manager.timers.clear();this.manager.visual=null;this.manager.scene=null;this.manager.gallery=[];this.manager.galleryAt=null;this.renderer.clearImage();}
+        if(['profile_changed','speaker_changed_or_uncertain'].includes(reason)){this.manager.timers.clear();this.manager.standbyWeather=null;this.manager.visual=null;this.manager.scene=null;this.manager.gallery=[];this.manager.galleryAt=null;this.renderer.clearImage();}
         this.cancelTapGuard();
         this.generation++;this.enabled=false;this.held=false;this.endConversation();this.streamDone=true;
         clearInterval(this.timerPoll);this.releaseLock?.();this.releaseLock=null;

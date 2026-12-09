@@ -59,6 +59,9 @@ class WeatherDay(Strict):
     high:float=Field(ge=-100,le=70,allow_inf_nan=False)
     rain_percent:float=Field(ge=0,le=100,allow_inf_nan=False)
     wind_kmh:float=Field(ge=0,le=500,allow_inf_nan=False)
+    gust_kmh:float|None=Field(default=None,ge=0,le=600,allow_inf_nan=False)
+    precipitation_mm:float|None=Field(default=None,ge=0,le=1000,allow_inf_nan=False)
+    uv_index:float|None=Field(default=None,ge=0,le=30,allow_inf_nan=False)
     weather_code:int
     icon:Literal['sun','partly_cloudy','cloud','rain','snow','storm','fog','unknown']
     condition:str=Field(max_length=80)
@@ -68,6 +71,8 @@ class WeatherDisplay(Strict):
     icon:Literal['sun','partly_cloudy','cloud','rain','snow','storm','fog','unknown']
     condition:str=Field(max_length=80)
     timezone:str=Field(default='',max_length=80)
+    metric:Literal['summary','temperature','wind','precipitation','umbrella','humidity','uv_index']='summary'
+    place:str=Field(default='',max_length=160)
     days:list[WeatherDay]=Field(default_factory=list,max_length=16)
 
 class VisualMetadata(Strict):
@@ -134,6 +139,12 @@ class VisualIntent:
 class PresentationDecision:
     def detect(self,text):
         lower=text.strip().lower()
+        if re.search(r'\bне\s+хочу\s+(?:смотреть|посмотреть|видеть|увидеть)',lower):return None
+        # A public image request need not be phrased as an imperative. Normalize
+        # only this read-only presentation intent; never authorize generation.
+        desire=re.match(r'^(?:я\s+)?хочу\s+(?:посмотреть|увидеть)\s+(?:на\s+)?(.+)$',lower)
+        if desire:
+            return self.detect('покажи '+desire.group(1))
         if re.search(r'\bне\s+(?:показывай|покажи|показывать)|без\s+(?:картинок|изображений|фото)',lower):return None
         if re.search(r'(?:какая|как\w*|покажи|что).{0,35}погод|^погода\??$',lower):return VisualIntent('weather')
         if re.search(r'что (?:сейчас )?играет|текущ\w* трек|покажи.*(?:плеер|музык)',lower):return VisualIntent('music')

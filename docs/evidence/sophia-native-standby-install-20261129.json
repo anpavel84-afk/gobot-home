@@ -1,0 +1,81 @@
+{
+  "installed": true,
+  "runtime_code_commit": "5221103a2ba230abdb2e61545228a65afd9f6c41",
+  "new_model_calls": 0,
+  "candidate_sha256": "262a3137094fc7c9af4eacd6e0bfb616639522ff08a9944eb28d6a1f7e069644",
+  "previous_sha256": "2e0898e708728973561f3920ddcbebc3c744a488bbf8cac95c72b62891edd68b",
+  "automatic_retry": false,
+  "nvs_read": false,
+  "nvs_writes": false,
+  "whole_flash_read": false,
+  "factory_backups_verified": true,
+  "usb_identity_verified": true,
+  "security_verified": true,
+  "app_write_verified": true,
+  "partition_and_ota_unchanged": true,
+  "uart_before": {
+    "version": "0.4.21-dev-sophia-timer-v4",
+    "wifi": "1",
+    "enrolled": "1",
+    "muted": "0",
+    "phase": "0",
+    "upload": "0"
+  },
+  "uart_after": {
+    "version": "0.4.22-dev-sophia-standby-v4",
+    "wifi": "1",
+    "enrolled": "1",
+    "muted": "0",
+    "phase": "0",
+    "upload": "0"
+  },
+  "firmware": "0.4.22-dev-sophia-standby-v4",
+  "policies_profiles_ledgers_preserved": true,
+  "source_wip_preserved": true,
+  "timer_archive_rows_preserved": true,
+  "ready": true,
+  "standby": {
+    "supported": true,
+    "rendered": true,
+    "source_status": "received",
+    "error": null,
+    "revision": 1,
+    "weather_available": true
+  },
+  "schema": "sophia-native-standby-install-v1",
+  "checked_at_utc": "2026-11-30T02:41:03.211330+00:00",
+  "tests": {
+    "windows_gate": {
+      "passed": 1990,
+      "skipped": 2,
+      "files": 86,
+      "seconds": 467.56
+    },
+    "final_installer_pin_tests": {
+      "passed": 30
+    },
+    "native_asan_ubsan": true
+  },
+  "human_lcd_acceptance": false,
+  "human_wake_face_acceptance": false,
+  "human_voice_acceptance": false,
+  "expert_answer_images_ready": false,
+  "server_prior_runtime": "01028e72c1e4d39174d06ad78dd6bb060d1bfd8f",
+  "startup_observation": "stop_completed_after_initial_manifest_race; read_only_status_confirmed_stopped_then_one_start",
+  "diagnostic_health": {
+    "enabled": true,
+    "dropped_events": 0,
+    "error": null,
+    "raw_audio": false,
+    "retention_days": 7
+  },
+  "local_admin_http_status": 200,
+  "standby_followup": {
+    "supported": true,
+    "rendered": true,
+    "source_status": "received",
+    "error": null,
+    "revision": 2,
+    "weather_available": true
+  }
+}
