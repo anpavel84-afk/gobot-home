@@ -11,7 +11,7 @@ error=null. Сбой WinError 5 публикации process manifest испра
 WAL-aware backup проверен; профили, политики, ledgers, строки архива/таймеров
 и прежний WIP сохранены. Paid model probes=0, quota/policy writes=0.
 
-Подготовлен firmware **0.4.24-dev-standby-safe-v1**, app SHA256
+Установлен firmware **0.4.24-dev-standby-safe-v1**, app SHA256
 `7e79eea64f5cf02ecc8bd5c592b47727ca9b780ef937bc2d92b425ee910a4efc`,
 3719888 bytes. Пейзаж — локальная idle-сцена, а не право, выдаваемое host
 snapshot. До синхронизации и после 48h без подтверждения часов показывается
@@ -26,9 +26,28 @@ state test и настоящий 240×240 renderer для unknown/fresh/expired/
 PASS; unknown preview просмотрен. Это desktop-renderer, не фото LCD.
 37 бесплатных Python tests PASS (supervisor/startup/adoption + v423/v424
 manifest/install guards); esptool checksum/validation hash: valid, ESP32-S3.
-Точный двусторонний app-only installer v423 ↔ v424 подготовлен; NVS/OTA/assets
-не записываются. На этом checkpoint кандидат ещё **не установлен**;
-результат guarded USB install и готовность записываются следующим checkpoint.
+Guarded USB install выполнен: проверены enrolled identity, security и три
+factory backup; точный v423 подтверждён до записи, app-only v424 проверен
+после неё. UART: версия v424, Wi-Fi/enrolled=1, muted=0, phase/upload=0.
+NVS/assets не записывались, partition/OTA metadata побайтно неизменны.
+Gateway перезапущен один раз только для USB обслуживания; browser и Brain
+при прошивке не перезапускались. После подключения **ready=true**, настоящий
+standby renderer ACK **supported/rendered/weather_available=true**, error=null.
+Профили, политики, ledgers, архив/таймеры и прежний WIP сохранены. Ручная
+акустическая/LCD-приёмка после v424 не выполнена; до обновления Owner 5 декабря
+подтвердил разговор и реальные картинки собаки/носа. Новых paid probes=0.
+
+[Content-free evidence](evidence/sophia-standby-persistent-20261209.json).
+Код firmware/checks: **1184482cb186510a5dbbed6ccce38e22c8198c31**;
+Brain runtime отдельно **b6de432b9514c0433865e3f360144e13054dc85f**.
+App-only rollback на exact v423 через `tools/sophia_standby_safe_app_install.py`
+с current/target pair в обратном порядке; только при idle, owned-Gateway
+maintenance, проверке идентичности платы, security/backups и owner Mute.
+Образ v423: приватный `HOST-INTEGRATOR-private/sophia-images-v423-b42116e8112d.bin`.
+Полный guarded forward receipt и исходный app сохранены в приватном
+`standby-v424-usb-install-20261209`. Исходники server rollback — ace3bb2,
+без отката живых БД/расходов, по `ROLLBACK-SOURCE.txt` серверного checkpoint.
+Master не менялся. Старые разделы ниже — история, не текущее состояние.
 
 
 

@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "source_commit": "1184482cb186510a5dbbed6ccce38e22c8198c31",
+  "runtime_code_commit": "b6de432b9514c0433865e3f360144e13054dc85f",
+  "incident": {
+    "confirmed_cause": "WinError 5 on atomic process manifest replace; supervisor finally stopped core workers",
+    "firmware_rollback_observed": false,
+    "hardware_reset_proven_as_original_cause": false
+  },
+  "server": {
+    "core_restored": true,
+    "backups_verified": true,
+    "policies_profiles_ledgers_preserved": true,
+    "archive_timer_rows_preserved": true,
+    "wip_preserved": true
+  },
+  "firmware": {
+    "installed": true,
+    "firmware": "0.4.24-dev-standby-safe-v1",
+    "candidate_sha256": "7e79eea64f5cf02ecc8bd5c592b47727ca9b780ef937bc2d92b425ee910a4efc",
+    "previous_sha256": "b42116e8112d58f204b208220be41785d14a351102e766c0a50878c414ae6d49",
+    "app_write_verified": true,
+    "partition_and_ota_unchanged": true,
+    "usb_identity_verified": true,
+    "security_verified": true,
+    "uart_after": {
+      "version": "0.4.24-dev-standby-safe-v1",
+      "wifi": "1",
+      "enrolled": "1",
+      "muted": "0",
+      "phase": "0",
+      "upload": "0"
+    },
+    "ready": true,
+    "standby": {
+      "supported": true,
+      "rendered": true,
+      "source_status": "received",
+      "error": null,
+      "revision": 12,
+      "weather_available": true
+    },
+    "policies_profiles_ledgers_preserved": true,
+    "source_wip_preserved": true,
+    "timer_archive_rows_preserved": true,
+    "nvs_writes": false,
+    "whole_flash_read": false
+  },
+  "checks": {
+    "python_tests_passed": 37,
+    "native_asan_ubsan_state_test": "pass",
+    "native_actual_renderer_preview": "unknown/fresh/expired/listening pass",
+    "image_checksum_and_validation_hash": "valid",
+    "automatic_paid_model_calls": 0,
+    "policy_quota_writes": 0,
+    "human_lcd_voice_acceptance_after_update": "not_run"
+  },
+  "fallback": {
+    "idle_landscape_local": true,
+    "unknown_clock": "--:--",
+    "weather_ttl_seconds": 1800,
+    "clock_confirmation_ttl_seconds": 172800,
+    "active_face_timer_notice_mute_priority_preserved": true
+  },
+  "rollback": {
+    "target_version": "0.4.23-dev-sophia-images-v1",
+    "wrapper": "tools/sophia_standby_safe_app_install.py",
+    "app_only": true,
+    "requires_idle_board_identity_backup_guards": true,
+    "restore_live_database_or_usage_ledger": false
+  }
+}
