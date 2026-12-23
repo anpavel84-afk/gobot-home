@@ -66,6 +66,12 @@ class FakeSystem:
         self.next_pid = 300
         self.owner = OWNER
         self.reuse_child_pid = False
+        self.network_wait_checks = 0
+        self.network_ready_after = 0
+
+    def gateway_address_ready(self, root):
+        self.network_wait_checks += 1
+        return self.network_wait_checks > self.network_ready_after
 
     def current_owner(self):
         return self.owner
@@ -120,6 +126,26 @@ class FakeSystem:
 
 def all_bytes(root):
     return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def test_start_waits_for_dhcp_without_restarting_provider(root):
+    system = FakeSystem(root)
+    system.network_ready_after = 3
+    result = m.perform(root, start=True, execute=True, system=system)
+    assert result["status"] == "running"
+    assert system.network_wait_checks == 4
+    assert [call[1] for call in system.calls] == ["core-start", "gateway", "browser"]
+
+
+def test_network_timeout_leaves_entire_stack_stopped_and_accounting_intact(root):
+    system = FakeSystem(root)
+    system.network_ready_after = 1000
+    original = all_bytes(root)
+    with pytest.raises(m.StartupError, match="configured_gateway_address_not_ready"):
+        m.perform(root, start=True, execute=True, system=system)
+    assert system.network_wait_checks == 240
+    assert system.calls == []
+    assert all(all_bytes(root)[k] == v for k,v in original.items())
 
 
 def test_default_status_is_read_only_and_start_requires_explicit_execute(root):

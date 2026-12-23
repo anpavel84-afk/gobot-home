@@ -215,6 +215,24 @@ def inspect(root, specs, snapshot, owner):
 
 
 class WindowsSystem:
+    def gateway_address_ready(self, root):
+        import ipaddress
+        import socket
+        address = read_json(root / "data/hardware/gobot-v1/gateway.json", root).get("bind")
+        try:
+            parsed = ipaddress.IPv4Address(address)
+            if parsed.is_unspecified:
+                raise ValueError()
+        except (ValueError, TypeError):
+            raise StartupError("configured_gateway_address_invalid") from None
+        # Local readiness only: no connection, provider call or port exposure.
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                probe.bind((str(parsed), 0))
+            return True
+        except OSError:
+            return False
+
     def current_owner(self):
         if os.name != "nt":
             raise StartupError("windows_plan_user_required")
@@ -314,6 +332,16 @@ def perform(root=ROOT, *, start=False, execute=False, system=None):
             raise StartupError("stack_changed_before_start")
         if load_specs(root) != specs:
             raise StartupError("saved_configuration_changed_before_start")
+        # Logon can precede Wi-Fi/DHCP. Wait before starting any worker so an
+        # unavailable local address cannot strand a half-started stack.
+        for _ in range(240):
+            if system.gateway_address_ready(root):
+                break
+            system.pause()
+        else:
+            raise StartupError("configured_gateway_address_not_ready")
+        if observe()["status"] != "stopped" or load_specs(root) != specs:
+            raise StartupError("stack_or_configuration_changed_during_network_wait")
         system.spawn([str(root / ".venv/Scripts/python.exe"), "-X", "utf8",
                       str(root / "scripts/manage.py"), "start"], root, "core-start", wait=True)
         current = observe()

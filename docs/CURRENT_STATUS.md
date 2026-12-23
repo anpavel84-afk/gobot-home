@@ -1,5 +1,38 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Восстановлен шлюз после ошибки автозапуска — 22 декабря 2026
+
+При обращении Owner stack partial: core Brain/Bridge/voice/images running,
+Gateway/browser stopped. Последний gateway startup log (14 декабря) содержит
+`OSError: could not bind ... 192.168.3.15:18789`; launcher остановился с
+`new_external_process_identity_lost`, до запуска browser. Это отдельный сбой,
+не повтор WinError 5 supervisor. Журнал подтверждает недоступность bind-адреса
+в момент запуска; причина/точный момент готовности Wi-Fi тогда не измерены.
+22 декабря адрес Preferred, порт свободен. Статус gateway на диске был старым
+и не трактовался как текущая живая сессия.
+
+Проверены process ownership, отсутствие active turns/voice streams/inputs;
+сохранена приватная копия конфигурации и receipt. Запущены только отсутствующие
+Gateway/browser; Brain/supervisor/firmware не перезапускались. Все шесть
+сервисов running, runtime **bd3ac45541b7e8d7e06fc0250a386195a8cf3567**.
+Физический transport attached/capture_connected=true; standby
+supported/rendered/weather_available=true, source_status=received, error=null.
+Новых automatic paid calls=0, конфигурация/бюджеты не изменялись.
+
+В существующий one-shot launcher добавлена bounded готовность configured IPv4:
+локальный bind на ephemeral port, без подключения к модели и без открытия
+слушающего сервиса. До старта workers ждёт до 240×250ms; затем конкретный
+`configured_gateway_address_not_ready`, без частично запущенного core.
+После ожидания повторно проверяются process state/approved commands.
+Это ожидание сети перед единственным запуском, не paid retry/watchdog и не
+смена адреса на 0.0.0.0. **31 бесплатный тест PASS** (startup/adoption/supervisor),
+включая DHCP delay и отсутствие workers/изменения существующих данных при
+network timeout. Изменение launcher действует из рабочего checkout при
+следующем logon; полный reboot PLAN и голосовая ручная проба не выполнены.
+Прежние два чужих WIP сохранены. Master не менялся.
+
+
+
 ## Standby recovery и локальный fallback — 9 декабря 2026
 
 Серверный runtime **b6de432b9514c0433865e3f360144e13054dc85f** восстановлен:
