@@ -1,5 +1,34 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Повторная жалоба на standby/голос — 29 декабря 2026, диагностика
+
+Фактический HEAD 2a2a3e8; прежние два WIP сохранены. Автозапуск существует:
+Startup/GoBot Sophia.lnk → project pythonw → sophia_terminal_startup.py
+start --execute, правильный cwd. Windows LastBootUpTime — 14 декабря;
+core supervisor тот же, все шесть сервисов running. Runtime bd3ac45541b7e8d7e06fc0250a386195a8cf3567.
+В этот раз нет подтверждения отсутствующего автозапуска или остановленного
+шлюза. Старые ошибки в append-only log не трактуются как новые.
+
+Свежий gateway status (возраст <3s): active/cloud_ready/protocol_confirmed=true;
+physical capture_connected/attached=true. Standby supported/rendered=true,
+weather_available=true, source_status=received, error=null. Это протокольный
+native render ACK, не визуальная проверка экрана человеком. Противоречие с
+сообщением Owner «Я рядом» остаётся неразрешённым; откат firmware не доказан.
+USB serial ports на PLAN отсутствуют, текущая версия платы по UART не проверена;
+последняя установленная/проверенная версия в предыдущем receipt — v424.
+
+В opted-in DPAPI-журнале только текущей board session проверена последняя
+попытка: uplink есть, provider VAD start/end (~1.216s), ASR completed, но
+0 символов; gate завершил ход input_transcription_failed_or_empty.
+Это не сетевой startup bind failure и не подтверждение исправного акустического
+микрофона. Причина пустого ASR не установлена. Raw audio не записывался,
+домашние транскрипты не публикуются. Сервисы не перезапускались, прошивка/
+конфигурация/квоты не менялись; automatic paid calls=0. Нужна текущая
+физическая проверка экрана/повторной пользовательской фразы; при сохраняющемся
+несоответствии — USB для точной версии/локальной диагностики.
+
+
+
 ## Восстановлен шлюз после ошибки автозапуска — 22 декабря 2026
 
 При обращении Owner stack partial: core Brain/Bridge/voice/images running,
