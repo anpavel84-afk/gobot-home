@@ -1,5 +1,37 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## «Кондей/кондиционер» и LAN Tuya — 31 декабря 2026, уточнение
+
+Основное имя исправлено на **Кондиционер**, target capability
+smart_home.ekaza_air_conditioner. «Кондей», «кондиционер», «кондёр/кондер»,
+«кондик», «кандей», «конде», «конди» и прежние ASR-варианты Канди/Кэнди/Candy
+разрешаются в одну цель при строгой команде включи/выключи/включить/выключить.
+Никакого fuzzy переключения неизвестных имён или расширения ACL.
+**238 tests + 118 subtests PASS**, негативные/цитатные/compound guards сохранены.
+Source-only: runtime с этими aliases не обновлялся, реального control handler
+пока нет, ответ остаётся конкретным «доступ к EKAZA не настроен».
+
+По просьбе Owner проверен IP-путь: bounded TCP-connect 6668 по текущему /24
+нашёл два endpoint; passive UDP 6667 дал Tuya advertisement. Повтор через
+TinyTuya **1.22.1** установил два Tuya responder с protocol **3.4 и 3.5**,
+device IDs доступны. Использован только discovery с poll=False,
+forcescan=False, poll_configured=False; без status/power/credential negotiation,
+key guessing, cloud login или provider calls. Библиотека установлена с --no-deps
+в отдельный HOST-INTEGRATOR-private/tuya-discovery-20261231/vendor;
+production venv/dependencies не менялись. Идентификаторы и IP только в
+приватном candidates-private.json, не в Git. Прежний passive тест с привязкой
+к unicast адресу был неполным: wildcard UDP listener + фильтр source subnet
+получает broadcast; более раннее отсутствие ответов не доказывало отсутствие Tuya.
+
+Это подтверждает наличие LAN Tuya endpoints, **не** identity выбранного EKAZA
+«Кондея» и **не** работающий on/off. Требуется сопоставление device ID/IP из
+сведений EKAZA и штатный authorised local key для выбранного устройства.
+Без ключа 3.4/3.5 управление не проверяется. Реальных power commands=0,
+cloud calls=0, firmware/runtime/квоты не менялись, прежние WIP сохранены.
+Официальный library setup/control contract: https://github.com/jasonacox/tinytuya.
+
+
+
 ## Команды имени «Канди» — 31 декабря 2026, source-only
 
 Owner запросил «включить Candy / выключить Candy» для выбранного EKAZA relay
