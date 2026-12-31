@@ -1,5 +1,30 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Команды имени «Канди» — 31 декабря 2026, source-only
+
+Owner запросил «включить Candy / выключить Candy» для выбранного EKAZA relay
+«Кондей». В existing QuickIntent/skill-readiness добавлены строгие alias
+Канди/Кэнди/Candy/Кондей с explicit desired_state on/off. Это имя цели, не
+новый прибор, ACL или capability grant; Tomada не включена. Отрицания, цитаты,
+условия, compound/отложенные команды к этой цели не привязываются.
+
+Adapter/control access пока **не настроены**. Путь возвращает конкретно
+«Канди ещё не подключён… нужен доступ к EKAZA… команда не отправлена»,
+abstained=true/verified=false. Нельзя выдавать это за рабочий on/off или
+физическое изменение реле. Нужны точные device info/authorised access для
+выбранного модуля; generic Wi-Fi/Alexa membership этого доступа не дают.
+**210 tests + 118 subtests PASS** (named binding, catalogue, behavior library).
+Это source-only checkpoint: runtime не развёртывался, firmware не менялась,
+реальных power/API/CLI/model calls=0, два прежних WIP сохранены.
+
+После включения лампы Owner повторная LAN discovery нашла третий miio responder
+(новый кандидат коррелирует с подачей питания, identity не подтверждена).
+Yeelight advertisement/открытый 55443 не появились. Это устраняет исходное
+предположение о непременно неисправной Alexa-связи: на том screenshot лампа
+была физически выключена, как уточнил Owner. Доступ к Xiaomi control ещё нужен.
+
+
+
 ## Уточнение smart-home scope по фото Owner — 31 декабря 2026
 
 Owner явно выбрал **EKAZA «Кондей»**, карточка «Interruptor mini Módulo

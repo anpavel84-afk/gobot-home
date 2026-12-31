@@ -75,7 +75,7 @@ class LocalTools:
             return ToolResult(answer,evidence={'method':'local_utility','verified':True,'canonical_answer':answer})
         if tool=='skill_readiness':
             from .skill_catalogue import unavailable_text
-            return ToolResult(unavailable_text(slots.get('category')),evidence={'abstained':True,'verified':False,
+            return ToolResult(unavailable_text(slots.get('category'),slots.get('capability')),evidence={'abstained':True,'verified':False,
                 'method':'capability_registry','reason':slots.get('reason') or 'adapter_not_connected',
                 'capability':slots.get('capability'),'category':slots.get('category')})
         if tool=='dialogue_end':

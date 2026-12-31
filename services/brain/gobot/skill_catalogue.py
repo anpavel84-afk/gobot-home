@@ -33,6 +33,17 @@ def unavailable_request(value,context=None,*,registry=None):
     from .behavior_library import command_value,external_request,handler_registered,inventory_capability,unavailable_reason
     normalized=command_value(value)
     if normalized is None:return None
+    # Owner-selected EKAZA relay; an alias is not an authorization or a driver.
+    # Keep desired state explicit (never toggle), and do not capture negations,
+    # quoted examples, scheduled commands, other devices or compound actions.
+    import re
+    named=re.fullmatch(r'(?:софия[, ]+)?(включи|включить|выключи|выключить) '
+                       r'(?:канди|кэнди|candy|кондей)',normalized)
+    if named:
+        return {'operation':'unavailable','category':'smart_home',
+                'capability':'smart_home.ekaza_candy',
+                'reason':'ekaza_access_not_configured',
+                'device_alias':'Канди','desired_state':'on' if named[1] in {'включи','включить'} else 'off'}
     candidate=None
     for row in catalogue()['scenarios']:
         if row['path']=='integration' and command_value(row['request'])==normalized:
@@ -47,7 +58,9 @@ def unavailable_request(value,context=None,*,registry=None):
     return {'operation':'unavailable','category':category,
         'capability':candidate['capability'],'reason':unavailable_reason(candidate['capability'])}
 
-def unavailable_text(category):
+def unavailable_text(category,capability=None):
+    if capability=='smart_home.ekaza_candy':
+        return 'Канди ещё не подключён к GoBot: нужен настроенный доступ к модулю EKAZA «Кондей». Команда устройству не отправлена.'
     return {'timer_extended':'Имена, пауза и изменение длительности таймера пока не поддерживаются. Можно создать обычный таймер, узнать остаток или отменить его. Запрошенное изменение не выполнено.',
         'smart_home':'Интеграция умного дома пока не подключена: нужны выбранный контроллер и разрешённые устройства. Команда устройству не отправлена.',
         'connected_services':'Этот внешний сервис пока не подключён к GoBot. Нужны его серверный адаптер и доступ аккаунта; действие не выполнено.',
