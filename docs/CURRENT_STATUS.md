@@ -1,5 +1,38 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Начато подключение лампы и розетки — 31 декабря 2026
+
+Owner запросил управление существующими Xiaomi bulb и smart plug неизвестной
+модели (возможно EKAZA), уже связанными с Alexa. Аудит: smart_home распознаётся
+behavior/skill catalogue, но реальный исполнитель/контроллер не подключён.
+Не включались capability flags и фиктивные устройства.
+
+Выполнена ограниченная read-only LAN discovery: два miio responder, ни одного
+Yeelight advertisement. Целевые известные LAN IP не открывают Yeelight 55443,
+Tuya 6668 или Home Assistant 8123. За 8s passive listener не получил Tuya
+advertisements; это не доказывает отсутствие Tuya-устройства. SSDP обнаруживает
+router/TV, не идентифицирует искомую лампу/розетку. Точные модели miio responder
+не подтверждены; token bytes не читались/не сохранялись. Power commands=0,
+pairing/cloud calls=0, существующая Alexa-конфигурация не менялась.
+
+Добавлен `tools/smart_home_discover.py`: explicit private IPv4 /24-or-smaller,
+6s bounded discovery/128 packets per protocol, только официальные discovery
+пакеты miio/Yeelight. Входящие URL не открываются, токены не выводятся,
+обнаружение не означает enrollment/control. **9 бесплатных тестов PASS**;
+реальный повтор tool подтверждает два responder. Server/firmware не менялись,
+бюджеты/два прежних WIP сохранены. Подключение блокируется отсутствием точной
+модели и authorised control path: нужны названия приложений и карточки
+«Подключено через»/модель в Alexa для обоих устройств. Никакие аккаунты не
+извлекались из Alexa, не использовались cookies/неофициальный remote API.
+
+Официальные опоры: [Yeelight LAN protocol](https://www.yeelight.com/en_US/developer),
+[Xiaomi Home integration](https://www.home-assistant.io/integrations/xiaomi_miio/),
+[Tuya prerequisites](https://www.home-assistant.io/integrations/tuya/).
+Home Assistant или новый платный cloud пока не устанавливались: выбор пути
+после идентификации устройств, без слома существующей Alexa-привязки.
+
+
+
 ## Повторная жалоба на standby/голос — 29 декабря 2026, диагностика
 
 Фактический HEAD 2a2a3e8; прежние два WIP сохранены. Автозапуск существует:

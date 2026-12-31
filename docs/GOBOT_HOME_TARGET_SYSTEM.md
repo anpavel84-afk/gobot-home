@@ -3102,3 +3102,20 @@ utterance when unambiguous. Bare/elliptic duration uses a scoped pending timer,
 never an unrelated historical number. Persistent expert selection does not route
 simple timer commands to CLI or silently reset that selection. Server commit,
 LCD receipt and human audio/display acceptance remain separate evidence.
+
+
+### Owner smart-home onboarding · 2026-12-31
+
+Первый scope — существующая Xiaomi-лампа и smart-розетка Owner. Сохраняется
+Alexa pairing; общий Wi-Fi/наличие в Alexa не является разрешённым transport
+или подтверждением управления. Discovery candidates не публикуются как
+работающие устройства. До enrollment обязательны точный model/control protocol,
+authorised access и явный список устройств/действий. Light on/off/brightness и
+plug on/off должны выполняться существующим Brain через подтверждённый adapter,
+без CLI/отдельной LLM на каждую команду; результат подтверждается чтением
+состояния. Не отправлять toggle для повторов: нужны explicit desired state и
+operation dedup. Произвольные URL, команды, все устройства аккаунта и права
+семейных профилей голосовая модель не назначает. Неизвестная нагрузка розетки
+требует уточнения до первой проверки включения; discovery/read-only не меняет
+питание. Токены только в existing private encrypted storage, не transcript/Git.
+Фактический этап: read-only discovery, управления/voice E2E ещё нет; см. CURRENT_STATUS.
