@@ -3106,12 +3106,13 @@ LCD receipt and human audio/display acceptance remain separate evidence.
 
 ### Owner smart-home onboarding · 2026-12-31
 
-Первый scope — существующая Xiaomi-лампа и smart-розетка Owner. Сохраняется
+Первый scope (уточнение Owner по фото 2026-12-31) — Mi Smart LED Bulb Essential
+(White and Color) и EKAZA mini relay «Кондей». EKAZA Tomada исключена. Сохраняется
 Alexa pairing; общий Wi-Fi/наличие в Alexa не является разрешённым transport
 или подтверждением управления. Discovery candidates не публикуются как
 работающие устройства. До enrollment обязательны точный model/control protocol,
-authorised access и явный список устройств/действий. Light on/off/brightness и
-plug on/off должны выполняться существующим Brain через подтверждённый adapter,
+authorised access и явный список устройств/действий. Light on/off/brightness/color и
+адресное on/off выбранного relay должны выполняться существующим Brain через подтверждённый adapter,
 без CLI/отдельной LLM на каждую команду; результат подтверждается чтением
 состояния. Не отправлять toggle для повторов: нужны explicit desired state и
 operation dedup. Произвольные URL, команды, все устройства аккаунта и права

@@ -1,5 +1,31 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Уточнение smart-home scope по фото Owner — 31 декабря 2026
+
+Owner явно выбрал **EKAZA «Кондей»**, карточка «Interruptor mini Módulo
+Paralelo 1CH…» в приложении EKAZA. **EKAZA Tomada исключена**; её Offline
+не является блокером выбранного «Кондея». На фото выбранный relay On.
+Точный SKU не виден, температура/HVAC protocol из relay-карточки не следуют.
+Первичный scope — адресное on/off relay, не произвольные климатические функции.
+
+Второе устройство по Alexa screenshot — **Mi Smart LED Bulb Essential
+(White and Color)**, brightness/color controls. Alexa показывает Device is
+unresponsive: это не доказательство отключённого питания или отсутствия
+лампы в локальной сети. Есть несколько региональных аппаратных вариантов
+этой серии; MJDPL01YL/MJDPL04YL не назначаются по одному display name.
+Необходимо проверить доступность в исходном Xiaomi Home и авторизованный
+путь доступа. Два найденных ранее miio responder пока не сопоставлены с лампой.
+
+Scope исправлен до выполнения действий. Никаких power/pairing/account/API calls,
+новых credentials, изменений firmware/runtime или фиктивного control success.
+Следующий необходимый ввод: видна ли лампа и управляется ли в Xiaomi Home,
+затем точный регион/model/control access по официальной процедуре.
+[Официальная Xiaomi инструкция](https://www.mi.com/ru/support/user-guide-pdf/mi-smart-led-bulb-essential-%28white-and-color%29/).
+Прежний заголовок «лампа и розетка» ниже — первоначальная трактовка, заменена
+этим уточнением Owner.
+
+
+
 ## Начато подключение лампы и розетки — 31 декабря 2026
 
 Owner запросил управление существующими Xiaomi bulb и smart plug неизвестной
