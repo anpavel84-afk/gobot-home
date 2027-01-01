@@ -73,3 +73,30 @@ def test_ambiguous_or_nonimperative_speech_does_not_activate_relay(query):
     from gobot.quick_intents import resolve_quick
     quick=resolve_quick(query)
     assert quick is None or quick.slots.get('capability')!='smart_home.ekaza_air_conditioner'
+
+
+@pytest.mark.parametrize('query,state',[
+    ('София, включи тендей.',True),
+    ('София, выключи, пожалуйста, кондей.',False),
+    ('Включи кондиционер',True),
+])
+def test_provisioned_terminal_without_general_settings_permission(tmp_path,settings,query,state):
+    from test_owner_terminal_direct import setup_terminal
+    async def run():
+        original,board,manager,s,provider=await setup_terminal(tmp_path,settings)
+        relay=Relay(initial=not state)
+        config=RelayConfig('testClient0123456789','testSecret01234567890123456789012',
+            'testDevice0123456789','eu',s.offer.device_id,s.offer.client_id)
+        s.manager.brain.tools.relay=RelayService(s.manager.brain.memory,store=Store(config),client_factory=lambda _:relay)
+        try:
+            assert not s.can_configure_device()
+            await s.admission(explicit_wake=True)
+            turn=await s.new_turn(query=query)
+            assert relay.sent==[state], getattr(turn,'mode_action_ack',None)
+            assert turn.mode_action_ack['executed']
+            await s.response()
+            response=[e['response'] for e in s.ws.sent if e['type']=='response.create'][-1]
+            assert response['tool_choice']=='none' and 'Питание кондиционера' in response['instructions']
+            assert not s.can_configure_device()
+        finally:await cleanup(original,board,manager)
+    asyncio.run(run())

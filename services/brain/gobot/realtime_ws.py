@@ -1432,7 +1432,7 @@ class DirectSession(NativeSession):
         try:
             result = await asyncio.to_thread(self.manager.brain.tools.execute,
                 quick.executor, self.settings_request(command, turn.id), slots,
-                is_current=lambda: current() and self.can_configure_device() and self.timer_scope_authorized())
+                is_current=lambda: current() and self.relay_scope_authorized())
             output = {'text':result.text, 'evidence':result.evidence,
                       'executed':(result.evidence or {}).get('executed') is True}
         except asyncio.CancelledError:

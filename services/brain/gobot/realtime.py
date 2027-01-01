@@ -281,6 +281,23 @@ class NativeSession(VoiceVisualSession):
         return bool(family and family.session_valid(self.access.confirmed_profile_id,
                                                    self.offer.confirmed_profile_epoch))
 
+    def relay_scope_authorized(self):
+        """RelayService separately checks the owner's explicit device/client binding."""
+        if not self.timer_scope_authorized():
+            return False
+        if self.can_configure_device():
+            return True
+        if (self.access.confirmed_profile_id or self.offer.client_kind != 'device'
+                or self.offer.device_id != self.offer.client_id):
+            return False
+        from .owner_terminal import OwnerTerminalBoardBudget
+        budget = self.manager.budget
+        if not isinstance(budget, OwnerTerminalBoardBudget):
+            return False
+        policy = budget.policy()  # Revalidate signed-off terminal bundle on every guard.
+        return bool(policy.enabled and policy.authorization == self.policy.authorization
+                    and policy.allowed_client_id == self.offer.client_id)
+
     def can_configure_device(self):
         if self.expert_authorized:return True # Existing confirmed adult Family authorization.
         if self.owner_test_authorized and self.experts.owner_public_allowed():return self.manager.budget.policy().device_settings_allowed
@@ -709,7 +726,7 @@ class NativeSession(VoiceVisualSession):
                 elif relay_action:
                     command,revision=turn.query,turn.input_revision
                     def relay_current():
-                        return (current() and self.can_configure_device() and self.timer_scope_authorized()
+                        return (current() and self.relay_scope_authorized()
                             and turn.query==command and turn.input_revision==revision)
                     result=await asyncio.to_thread(self.manager.brain.tools.execute,quick.executor,
                         self.settings_request(turn.query,turn.id),slots,is_current=relay_current)
