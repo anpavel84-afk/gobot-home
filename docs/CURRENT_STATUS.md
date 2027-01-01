@@ -2,6 +2,19 @@
 
 ## Tuya relay: привязка подтверждена, серверный кандидат — 1 января 2027
 
+**Установка после проверок:** runtime **6ea7c7c6ac5d13d156df4b43f45a1a23f85f53b2**
+установлен idle-only поверх bd3ac455; колонка ready/capture_connected.
+WAL-aware backups проверены, сохранены WIP, profiles, policies, ledgers,
+timer/archive rows и actual working/archive policies. Firmware не менялась.
+Private receipt/rollback: HOST-INTEGRATOR-private/relay-server-update-current.json
+и checkpoint, указанный в нём. Откат source-only к bd3ac455 по сохранённому
+ROLLBACK-SOURCE.txt с idle stop/start; live DB/ledger не восстанавливать поверх.
+Read-only HTTP: relay page/script/status=200, no-store; configured=false.
+Браузер на PLAN показал owner provisioning form. Последний шаг — разрешённое
+сохранение existing project credential через эту форму и live read-only proof.
+Ключ пока не считан и не сохранён; provider power/voice E2E всё ещё не выполнены.
+Предыдущая формулировка «кандидат не установлен» ниже фиксирует этап до установки.
+
 После переноса выбранного Owner реле в новое приложение и выбора **Central Europe**
 штатная QR-авторизация завершилась: после Search подтверждены **1 app account /
 1 linked device**, **Interruptor mini Módulo Paralelo 1CH 16A**, Online, category kg.
