@@ -512,7 +512,7 @@ class DialogueMemory:
             try:await self.session.require_capability('memory')
             except PermissionError:return None
         if not self.valid(state):return None
-        ident = 'memory_'+uuid4().hex
+        ident = 'memory_'+uuid4().hex[:24]  # Compact client item ID (31 ASCII characters).
         loop = asyncio.get_running_loop()
         future = loop.create_future()
         self.acks[ident] = future

@@ -39,7 +39,8 @@ def unavailable_request(value,context=None,*,registry=None):
     import re
     # Owner-defined clipped imperative. Only exact device aliases, never
     # general phonetic matching or a free-standing reference to keys.
-    named=re.fullmatch(r'(?:софия[,. ]+)?(?:пожалуйста[, ]+)?(ключи|включи|включить|выключи|выключить|отключи|отключить)[, ]+'
+    named=re.fullmatch(r'(?:софия[,. ]+)?(?:а[, ]+)?(?:теперь[, ]+)?(?:пожалуйста[, ]+)?'
+                       r'(?:(?:можешь|давай)[, ]+)?(ключи|включи|включить|выключи|выключить|отключи|отключить)[, ]+'
                        r'(?:пожалуйста[, ]+)?(?:тендей|к[оа]н(?:дей|день|вей|ей)|кондиционер|кандиционер|кондицыонер|'
                        r'кондер|кандер|кондик|комдей|конде|конди|канди|кэнди|candy)',normalized)
     if named:

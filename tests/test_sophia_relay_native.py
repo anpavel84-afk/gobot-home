@@ -115,3 +115,44 @@ def test_provisioned_terminal_without_general_settings_permission(tmp_path,setti
             assert not s.can_configure_device()
         finally:await cleanup(original,board,manager)
     asyncio.run(run())
+
+
+def test_device_relay_then_topic_change_then_relay_same_socket(tmp_path,settings):
+    from test_direct_working_memory import setup_memory,ask,complete,requests,context_items
+    async def run():
+        original,board,manager,s,provider=await setup_memory(tmp_path,settings)
+        relay=Relay(initial=False)
+        config=RelayConfig('testClient0123456789','testSecret01234567890123456789012',
+            'testDevice0123456789','eu',s.offer.device_id,s.offer.client_id)
+        s.manager.brain.tools.relay=RelayService(s.manager.brain.memory,store=Store(config),client_factory=lambda _:relay)
+        async def followup(item,text):
+            async with asyncio.timeout(3):
+                while not s.input_open:
+                    await asyncio.sleep(.01)
+            await s.handle({'type':'input_audio_buffer.committed','item_id':item})
+            await s.handle({'type':'conversation.item.input_audio_transcription.completed',
+                            'item_id':item,'transcript':text})
+            async with asyncio.timeout(3):
+                while not s.current.response_ids:
+                    await asyncio.sleep(.01)
+            return s.current.active_response_id
+        try:
+            turn,first=await ask(s,'Включи конди.')
+            sent=s.ws.sent
+            deleted={'type':'conversation.item.delete','item_id':turn.input_id}
+            assert sent.count(deleted)==1 and sent.index(deleted)<sent.index(requests(provider)[0])
+            assert relay.sent==[True]
+            await complete(s,first,'Питание кондиционера включено.')
+            second=await followup('poem','Расскажи про стихи.')
+            assert relay.sent==[True] and s.current.query=='Расскажи про стихи.'
+            assert 'input' not in requests(provider)[-1]['response']
+            assert not any('Включи конди' in str(row) for row in context_items(provider))
+            assert not any(e.get('item_id')=='poem' and e['type']=='conversation.item.delete' for e in sent)
+            await complete(s,second,'Стихи бывают с рифмой и без неё.')
+            third=await followup('power-off','А теперь выключи кондей.')
+            assert relay.sent==[True,False] and len(requests(provider))==3
+            assert sent.count({'type':'conversation.item.delete','item_id':'power-off'})==1
+            assert len(provider.sockets)==1 and not s.experts.jobs
+            await complete(s,third,'Питание кондиционера выключено.')
+        finally:await cleanup(original,board,manager)
+    asyncio.run(run())
