@@ -2,6 +2,17 @@
 
 ## Кондиционер: локальный маршрут перед разговором — 1 января 2027
 
+**Установлено:** runtime **f45ba5bba49aace85398092b057879297c4efb5a**,
+колонка ready/capture_connected, 0 active turns. Guarded installer подтвердил
+backup, сохранность existing encrypted relay credential, profiles/policies/
+ledgers, relay/timer/archive rows и двух прежних WIP. Firmware не менялась.
+Private installer: relay_route_update_20270101.py; текущий receipt и source-only
+rollback находятся в HOST-INTEGRATOR-private/relay-server-update-current.json
+и указанном checkpoint. Rollback baseline: 5ca254c, без восстановления живых DB.
+Read-only provider проверен до установки (off). После установки реальная
+голосовая команда/физическое питание ещё не приняты Owner; не выдавать fake relay
+за аппаратную приёмку. Платных модельных проб и новых power commands=0.
+
 Owner сообщил, что сохранил ключ через другой чат. Проверено: existing relay
 admin configured=true, region=eu. Реальный signed read-only token/details вызов
 подтвердил identity/status/switch_1, реле off; power commands этой проверки=0.
