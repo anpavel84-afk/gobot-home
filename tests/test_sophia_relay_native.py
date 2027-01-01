@@ -100,3 +100,39 @@ def test_provisioned_terminal_without_general_settings_permission(tmp_path,setti
             assert not s.can_configure_device()
         finally:await cleanup(original,board,manager)
     asyncio.run(run())
+
+@pytest.mark.parametrize('reply,expected',[
+    ('Включи.',[True]), ('Выключи.',[False]), ('Да.',[]), ('Не включай.',[]), ('expired',[]),
+])
+def test_clipped_relay_requires_explicit_next_direction(tmp_path,settings,reply,expected):
+    from test_owner_terminal_direct import setup_terminal
+    async def run():
+        original,board,manager,s,provider=await setup_terminal(tmp_path,settings)
+        relay=Relay(initial=expected==[False])
+        config=RelayConfig('testClient0123456789','testSecret01234567890123456789012',
+            'testDevice0123456789','eu',s.offer.device_id,s.offer.client_id)
+        s.manager.brain.tools.relay=RelayService(s.manager.brain.memory,store=Store(config),client_factory=lambda _:relay)
+        try:
+            assert s.detection()['prefix_padding_ms']==300
+            await s.admission(explicit_wake=True)
+            turn=await s.new_turn(query='Ключи Кандей.' if expected else 'Ключи, кондей.')
+            assert not relay.sent and turn.mode_action_ack['clarify_relay']
+            await s.response()
+            options=[e['response'] for e in s.ws.sent if e['type']=='response.create'][-1]
+            assert 'Включить или выключить кондиционер?' in options['instructions']
+            assert options['tool_choice']=='none'
+            async with asyncio.timeout(1):
+                while not turn.response_ids:
+                    await asyncio.sleep(0)
+            turn.drained=True
+            await s.finish(turn,True)
+            if reply=='expired':
+                turn.relay_reply_until=0
+            nxt=await s.new_turn('second')
+            nxt.direct_input_trigger='followup'
+            await s.input_text(nxt,'Включи' if reply=='expired' else reply)
+            assert relay.sent==expected
+            if expected:
+                assert nxt.mode_action_ack['executed']
+        finally:await cleanup(original,board,manager)
+    asyncio.run(run())
