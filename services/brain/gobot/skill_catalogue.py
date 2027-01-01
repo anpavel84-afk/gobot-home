@@ -37,13 +37,16 @@ def unavailable_request(value,context=None,*,registry=None):
     # Keep desired state explicit (never toggle), and do not capture negations,
     # quoted examples, scheduled commands, other devices or compound actions.
     import re
-    named=re.fullmatch(r'(?:софия[,. ]+)?(?:пожалуйста[, ]+)?(включи|включить|выключи|выключить|отключи|отключить)[, ]+'
-                       r'(?:пожалуйста[, ]+)?(?:тендей|кондей|кондиционер|кондер|кондик|кандей|комдей|конде|конди|канди|кэнди|candy)',normalized)
+    # Owner-defined clipped imperative. Only exact device aliases, never
+    # general phonetic matching or a free-standing reference to keys.
+    named=re.fullmatch(r'(?:софия[,. ]+)?(?:пожалуйста[, ]+)?(ключи|включи|включить|выключи|выключить|отключи|отключить)[, ]+'
+                       r'(?:пожалуйста[, ]+)?(?:тендей|кондей|коней|каней|кондиционер|кандиционер|кондицыонер|'
+                       r'кондер|кандер|кондик|кандей|комдей|конде|конди|канди|кэнди|candy)',normalized)
     if named:
         return {'operation':'unavailable','category':'smart_home',
                 'capability':'smart_home.ekaza_air_conditioner',
                 'reason':'ekaza_access_not_configured',
-                'device_alias':'Кондиционер','desired_state':'on' if named[1] in {'включи','включить'} else 'off'}
+                'device_alias':'Кондиционер','desired_state':'on' if named[1] in {'ключи','включи','включить'} else 'off'}
     candidate=None
     for row in catalogue()['scenarios']:
         if row['path']=='integration' and command_value(row['request'])==normalized:

@@ -1316,8 +1316,6 @@ class DirectSession(NativeSession):
                     'Не задавай новый вопрос, не вызывай инструменты, не обещай запуск задачи. '
                     'При ошибке кратко объясни конкретную причину из данных результата: '+
                     json.dumps(mode_ack, ensure_ascii=False)}
-            if mode_ack and mode_ack.get('clarify_relay'):
-                options['instructions'] = 'Произнеси только следующий вопрос дословно: ' + mode_ack['text']
             await self.send({'type': 'response.create', 'response': {
                 'output_modalities': ['audio'] if self.offer.speak else ['text'],
                 **options}},
@@ -1408,35 +1406,12 @@ class DirectSession(NativeSession):
         """A real relay request is a local action, not a model-selected topic."""
         from .quick_intents import resolve_quick
         from .smart_home_relay import CAPABILITY
-        if getattr(turn, 'relay_action_handled', False):
-            return True
-        original, revision = turn.query, turn.input_revision
-        command = original
-        from .behavior_library import command_value
-        normalized = command_value(original) or ''
-        clipped = re.fullmatch(r'(?:софия[,. ]+)?ключи[, ]+([а-яa-z]+)', normalized)
-        if clipped and self.source == 'device':
-            # Only identify the target. The missing prefix could mean either direction.
-            target = resolve_quick('включи ' + clipped[1])
-            if target and target.slots.get('capability') == CAPABILITY:
-                turn.relay_action_handled = turn.mode_action_handled = True
-                turn.relay_clarification = (self._input_gate_epoch, self.transport_epoch,
-                                            self.offer.profile_epoch, self.selected_mode)
-                turn.mode_action_ack = {'executed':False, 'clarify_relay':True,
-                                        'text':'Включить или выключить кондиционер?'}
-                return True
-        if (normalized in {'включи','выключи','отключи','включить','выключить','отключить'}
-                and getattr(turn, 'direct_input_trigger', None) == 'followup'
-                and len(self.turns) >= 2 and self.turns[-1] is turn):
-            previous = self.turns[-2]
-            if (previous.stored and previous.drained and not previous.cancelled and not previous.truncated
-                    and time.monotonic() < getattr(previous, 'relay_reply_until', 0)
-                    and getattr(previous, 'relay_clarification', None) == (
-                        self._input_gate_epoch, self.transport_epoch, self.offer.profile_epoch, self.selected_mode)):
-                command = normalized + ' кондиционер'
-        quick = resolve_quick(command)
+        quick = resolve_quick(turn.query)
         if not quick or quick.slots.get('capability') != CAPABILITY:
             return False
+        if getattr(turn, 'relay_action_handled', False):
+            return True
+        command, revision = turn.query, turn.input_revision
         epoch, transport = self._input_gate_epoch, self.transport_epoch
         selected_mode = self.selected_mode
         def current():
@@ -1444,7 +1419,7 @@ class DirectSession(NativeSession):
                 and self.ready and self.attached and not self.closed and not self._closing
                 and not self.muted and not self._stop_count
                 and epoch == self._input_gate_epoch and transport == self.transport_epoch
-                and turn.query == original and turn.input_revision == revision
+                and turn.query == command and turn.input_revision == revision
                 and self.selected_mode == selected_mode)
         if not current():
             return True
@@ -1542,8 +1517,6 @@ class DirectSession(NativeSession):
         stored = turn.stored
         await super().finish(turn, heard)
         if not stored and turn.stored:
-            if heard and hasattr(turn, 'relay_clarification'):
-                turn.relay_reply_until = time.monotonic() + 15
             self.memory_flow.played_answer(turn,heard)
             # Explicit identity matters when a late result closes an older
             # turn. Only the separately authorized diagnostic wrapper accepts
