@@ -1,0 +1,20 @@
+{
+  "schema": "sophia-standby-v424-install-v1",
+  "source_manifest_sha256": "18fd7cda76466545a6b157a8668a4301ead8b406d59b111daf62f36820ce2a83",
+  "parent_manifest_sha256": "8c0219ddccff9b0904e8f15a9728145d41a3c365220e9b69b293cbf7dde14501",
+  "core_installer_sha256": "a0e6c9509d6d6d14b62f66de150c9e2adb44ba4695c071f99d984c1fb1d89a32",
+  "build_report_sha256": "96d7745c650009d39f3e157964a4d4f6efeb83b37f9fafcabb0be8fdadae88af",
+  "baseline_version": "0.4.23-dev-sophia-images-v1",
+  "baseline_app_sha256": "b42116e8112d58f204b208220be41785d14a351102e766c0a50878c414ae6d49",
+  "baseline_app_size": 3719824,
+  "candidate_version": "0.4.24-dev-standby-safe-v1",
+  "candidate_app_sha256": "7e79eea64f5cf02ecc8bd5c592b47727ca9b780ef937bc2d92b425ee910a4efc",
+  "candidate_app_size": 3719888,
+  "app_offset": "0x20000",
+  "app_slot_capacity": 4128768,
+  "model": "wn10_sophia",
+  "detector_mode": "DET_MODE_95",
+  "non_app_write_allowed": false,
+  "automatic_retry": false,
+  "physical_acceptance": false
+}

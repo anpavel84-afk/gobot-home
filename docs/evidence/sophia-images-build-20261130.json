@@ -1,0 +1,71 @@
+{
+  "version": "0.4.23-dev-sophia-images-v1",
+  "candidate_app_sha256": "b42116e8112d58f204b208220be41785d14a351102e766c0a50878c414ae6d49",
+  "candidate_app_size": 3719824,
+  "baseline_version": "0.4.22-dev-sophia-standby-v4",
+  "baseline_app_sha256": "262a3137094fc7c9af4eacd6e0bfb616639522ff08a9944eb28d6a1f7e069644",
+  "baseline_app_size": 3715040,
+  "app_offset": "0x20000",
+  "app_slot_capacity": 4128768,
+  "app_slot_free": 408944,
+  "model": "wn10_sophia",
+  "detector_mode": "DET_MODE_95",
+  "sophia_model_embedded_once": true,
+  "audio_wake_touch_sources_unchanged": true,
+  "baseline_sources_preserved": true,
+  "unchanged_main_files": 1719,
+  "sdkconfig_sha256": "a7c620848fe34d7778085cc5fb2ed9ba531bf82900a5d5da1c6420cd68eff8f8",
+  "preparation_manifest_sha256": "5df8b997f3cb4ebdaba814b75d86d88668a8cb620cf0cef200820304f6ca6982",
+  "candidate_sources": {
+    "CMakeLists.txt": "bb976ca40b68e17abea3eb8f58955224c07a14074e8ee5648e5a37b660abf7dd",
+    "main/application.cc": "8465141d9021631643fc0d11806591e56421c847c880f3db7b262b8325b626a6",
+    "main/application.h": "e2e8724edcc235e0c531638bfa6372ca64f1ae44f2b656d37931d1d421a48f46",
+    "main/gobot_build_info.h": "c425a79b30fad715ec9323ad8881a337bf1abe4d708b36c8e9c726174280b4dc",
+    "main/host_image_native.h": "cf061f97c24cf1ff6e51315006af14c3b758c80f292fdbaa4c04f3659505aa33",
+    "main/host_image_ui.h": "c8f2fe5676cb99d22d419302fe6dbef4872c67c6dfb66df57f1f5aecf16cc055",
+    "main/host_rc1_app.inc": "68f819e23afcdfae76400eff862cf8c23f8135715c36b39ffda29e1c64717017",
+    "main/protocols/websocket_protocol.cc": "bfc3a95d793dc2b7719607a372f998e8a1e7eeff22f84da08f8d4b83fae1bdf4",
+    "main/touch_screen.h": "dc0b4706d3afaef0ad645c13ca758f82d7fccec236bdf31088342a552b288316"
+  },
+  "protected_binary_hashes": {
+    "main/sophia_srmodels.bin": {
+      "sha256": "f3aaf5c6017dc7460e8acd58e2204b85692747b9b5d42e6a54ee831d9fdad415",
+      "size": 383508
+    },
+    "main/gobot_mww.tflite": {
+      "sha256": "cd71ebf787d9af060f5fefab01123d3a03b0152420cf143973c85206c59556a5",
+      "size": 131072
+    },
+    "build/partition_table/partition-table.bin": {
+      "sha256": "4811619cacae08ef2e0e71b7220c6033a346ca5da7ca179082408c963ef530b5",
+      "size": 3072
+    },
+    "build/ota_data_initial.bin": {
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+      "size": 8192
+    },
+    "build/bootloader/bootloader.bin": {
+      "sha256": "539b46b8147ce409b55dbff928afc86f0004b89e427cfc6cc3a46482ae269f98",
+      "size": 16496
+    },
+    "build/generated_assets.bin": {
+      "sha256": "fc5373dae7272d6346e43f526a49807eb31d9b3c5836b16be87b94b663ff83e0",
+      "size": 3732985
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "reason": null,
+    "elapsed_seconds": 130.01,
+    "network": "none",
+    "cpus": 2,
+    "memory": "4g",
+    "jobs": 2,
+    "flashed": false,
+    "log_sha256": "02fd2e179b5103960f62629a5f37a82fa3bb12acf5dceb96adbef7ea329153a5"
+  },
+  "flashed": false,
+  "new_model_calls": 0,
+  "native_state_handler_asan_ubsan": true,
+  "managed_components_unchanged": true
+}

@@ -30,13 +30,75 @@ def worker(name):
         from gobot.voice_mock import VoiceMock
         asyncio.run(VoiceMock(load(),init()['device_token']).serve(PORTS[name]));return
     factory={'brain':'gobot.brain:create_app','bridge':'gobot.bridge:create_app','images':'gobot.voice_mock:image_app'}[name]
-    uvicorn.run(factory,factory=True,host='127.0.0.1',port=PORTS[name],access_log=False,log_level='warning',server_header=False)
-def supervise():
+    # Brain's audio writer and automatic Pong must not share legacy drain
+    # waiters. The supported SansIO protocol retains bounded writes on 0.49.
+    websocket_protocol='auto'
+    if name=='brain':
+        from gobot.websocket_transport import BrainWebSocketProtocol
+        websocket_protocol=BrainWebSocketProtocol
+    uvicorn.run(factory,factory=True,host='127.0.0.1',port=PORTS[name],access_log=False,log_level='warning',server_header=False,
+                ws=websocket_protocol)
+class AdoptedWorker:
+    """Existing verified Windows worker; adoption never restarts its media service."""
+    def __init__(self,process):self.process=process;self.pid=process.pid
+    def poll(self):return None if self.process.is_running() else 0
+    def terminate(self):self.process.terminate()
+    def kill(self):self.process.kill()
+    def wait(self,timeout=None):
+        import psutil
+        try:return self.process.wait(timeout=timeout)
+        except psutil.TimeoutExpired:raise subprocess.TimeoutExpired('adopted_worker',timeout)
+
+def adopt_existing(manifest):
+    # Only explicit local maintenance after the old supervisor has exited.
+    previous=manifest['supervisor']
+    if identity(previous['pid'],previous['created']):raise RuntimeError('previous_supervisor_still_running')
+    result={}
+    if set(manifest['workers'])!=set(PORTS):raise RuntimeError('complete_owned_worker_set_required')
+    for name,entry in manifest['workers'].items():
+        p=identity(entry['pid'],entry['created'])
+        if not p or Path(p.cwd()).resolve()!=ROOT or p.cmdline()[-2:]!=['worker',name] or Path(p.cmdline()[-3]).resolve()!=ROOT/'scripts/manage.py' or entry['port']!=PORTS[name]:
+            raise RuntimeError('worker_adoption_identity_mismatch')
+        result[name]=AdoptedWorker(p)
+    return result
+
+class ManifestPublisher:
+    """A Windows sharing lock must not tear down four healthy services.
+
+    The manifest contains process identities, not a heartbeat. Publish only a
+    changed process set, preserve the last atomic file on sharing errors and
+    retry on the next supervisor tick. Never truncate the live control file.
+    """
+    def __init__(self,path,*,sleep=time.sleep):
+        self.path=path;self.sleep=sleep;self.last=None
+    def save(self,data):
+        payload=json.dumps(data,indent=2)
+        if payload==self.last and self.path.is_file():return True
+        temp=self.path.with_suffix('.tmp')
+        for attempt in range(6):
+            try:
+                temp.write_text(payload,encoding='utf-8')
+                temp.replace(self.path)
+                self.last=payload
+                return True
+            except PermissionError as error:
+                if getattr(error,'winerror',None) not in {5,32,33}:raise
+                if attempt<5:self.sleep(.05*(attempt+1))
+        return False
+
+def supervise(adopt=False):
     import psutil
-    init();children={};attempts={name:0 for name in PORTS};stopping=RUN/'stop.request';stopping.unlink(missing_ok=True)
+    init();children=adopt_existing(json.loads((RUN/'processes.json').read_text())) if adopt else {};attempts={name:0 for name in PORTS};stopping=RUN/'stop.request';stopping.unlink(missing_ok=True)
+    publisher=ManifestPublisher(RUN/'processes.json');publish_deferred=False
     def save():
+        nonlocal publish_deferred
         data={'supervisor':{'pid':os.getpid(),'created':psutil.Process().create_time()},'workers':{n:{'pid':p.pid,'created':psutil.Process(p.pid).create_time(),'port':PORTS[n]} for n,p in children.items() if p.poll() is None}}
-        temp=RUN/'processes.tmp';temp.write_text(json.dumps(data,indent=2));temp.replace(RUN/'processes.json')
+        published=publisher.save(data)
+        if not published and not publish_deferred:
+            print(json.dumps({'event':'supervisor_manifest_deferred','reason':'windows_sharing_lock','workers_kept_running':True}),flush=True)
+        elif published and publish_deferred:
+            print(json.dumps({'event':'supervisor_manifest_recovered'}),flush=True)
+        publish_deferred=not published
     try:
         while not stopping.exists():
             for name in PORTS:
@@ -87,7 +149,7 @@ def stop():
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('command',choices=['init','start','stop','status','supervise','worker']);parser.add_argument('name',nargs='?');args=parser.parse_args()
     if args.command=='worker':worker(args.name)
-    elif args.command=='supervise':supervise()
+    elif args.command=='supervise':supervise(adopt=args.name=='adopt')
     elif args.command=='status':print((RUN/'processes.json').read_text() if (RUN/'processes.json').exists() else 'stopped')
     elif args.command=='init':init();print('Local keys initialized; values not printed')
     elif args.command=='start':start()

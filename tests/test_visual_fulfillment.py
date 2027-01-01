@@ -126,16 +126,18 @@ def test_source_exception_publishes_fallback_frame_not_just_status():
         finally:await worker.close()
     asyncio.run(run())
 
-def test_native_explicit_tool_joins_one_worker_and_waits_for_actual_delivery(tmp_path,settings):
+@pytest.mark.parametrize('query,subject',[('Покажи орла','орел'),
+    ('Я хочу посмотреть на лису','лис')])
+def test_native_explicit_tool_joins_one_worker_and_waits_for_actual_delivery(tmp_path,settings,query,subject):
     async def run():
         m,p,b=configured(tmp_path,settings);calls=[]
         async def fetch(req,plan,**kw):calls.append(plan.visual_query);return result(plan.visual_query)
         m.brain.visual.attachment=fetch;s=await start(m)
         try:
-            turn=await s.new_turn(query='Покажи орла')
+            turn=await s.new_turn(query=query)
             await s.tool('call_visual','visual_request',json.dumps({'query':turn.query}),turn)
             output=next(json.loads(e['item']['output']) for e in s.ws.sent if e.get('item',{}).get('call_id')=='call_visual')
-            assert calls==['орел'] and output['asset_delivered'] and not output['presented']
+            assert calls==[subject] and output['asset_delivered'] and not output['presented']
             assert 'visual_request' in {tool['name'] for tool in s.config['tools']}
             await command(s,'visual_presented',frame_id='foreign-frame',turn_id=turn.id)
             assert not turn.visual_outcome['presented']
@@ -144,7 +146,7 @@ def test_native_explicit_tool_joins_one_worker_and_waits_for_actual_delivery(tmp
             await command(s,'visual_failed',frame_id=output['frame_id'],turn_id=turn.id)
             assert turn.visual_outcome['status']=='delivery_failed' and not turn.visual_outcome['presented']
             assert next(e for e in reversed(s.events) if e['type']=='visual_response')['data']['presentation']['metadata']['reason']=='image_delivery_failed'
-            assert calls==['орел'] and len(p.creations)==1
+            assert calls==[subject] and len(p.creations)==1
             await command(s,'visual_presented',frame_id=output['frame_id'],turn_id=turn.id)
             assert turn.visual_outcome['status']=='delivery_failed' # A late decode acknowledgement cannot undo the failure.
         finally:await m.shutdown()

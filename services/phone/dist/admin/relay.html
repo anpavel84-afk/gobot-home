@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>София — подключение кондиционера</title>
+<style>body{background:#0b141b;color:#e9f5f0;font:18px system-ui;max-width:620px;margin:40px auto;padding:20px}label{display:block;margin:20px 0}input,select,button{display:block;box-sizing:border-box;width:100%;padding:12px;font:inherit}a{color:#9ce4ce}button{background:#9ce4ce;color:#10251e;border:0;border-radius:8px}#result{white-space:pre-wrap}</style>
+<a href="/sophia/settings/">← Настройки Софии</a><h1>Кондиционер</h1>
+<p>Подключение одного разрешённого реле Tuya. Только включение и выключение. Ключ хранится зашифрованным на PLAN и не передаётся разговорной модели.</p>
+<form id="relay-form" autocomplete="off">
+<label>Access ID / Client ID<input name="client_id" required autocomplete="off" maxlength="80"></label>
+<label>Access Secret / Client Secret<input name="client_secret" type="password" required autocomplete="new-password" maxlength="128"></label>
+<label>Device ID реле<input name="device_id" required autocomplete="off" maxlength="80"></label>
+<label>Дата-центр<select name="region"><option value="eu">Central Europe</option><option value="us">Western America</option><option value="ue">Eastern America</option><option value="we">Western Europe</option></select></label>
+<label><input name="confirm" type="checkbox" required style="width:auto"> Разрешаю сохранить существующий ключ проекта на PLAN и управление этим реле с колонки Софии.</label>
+<button type="submit">Проверить доступ и сохранить</button></form>
+<p id="result" role="status">Подключение ещё не проверено.</p>
+<script src="relay.js"></script></html>
