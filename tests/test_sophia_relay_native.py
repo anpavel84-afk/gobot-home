@@ -67,7 +67,7 @@ def test_input_executes_without_model_tool_and_preserves_mode(tmp_path,settings,
     asyncio.run(run())
 
 
-@pytest.mark.parametrize('query',['ключи от машины','где ключи кондей','не ключи коней',
+@pytest.mark.parametrize('query',['Очень.', 'Тофия.', 'Включи конвейер', 'ключи от машины','где ключи кондей','не ключи коней',
     '«ключи кондей»','ключи кондей через час','ключи кондей и свет','Россия. Включи кондей',
     'Не включай кондей','Если жарко, включи кондей'])
 def test_ambiguous_or_nonimperative_speech_does_not_activate_relay(query):
@@ -79,6 +79,9 @@ def test_ambiguous_or_nonimperative_speech_does_not_activate_relay(query):
 @pytest.mark.parametrize('query,state',[
     ('София, включи тендей.',True),
     ('Ключи Кандей.',True),
+    ('Ключи, конвей.',True),
+    ('Включи Кандень.',True),
+    ('Выключи конвей.',False),
     ('Ключи, кондей.',True),
     ('София, ключи, коней.',True),
     ('Ключи кондиционер',True),
@@ -104,7 +107,11 @@ def test_provisioned_terminal_without_general_settings_permission(tmp_path,setti
             assert turn.mode_action_ack['executed']
             await s.response()
             response=[e['response'] for e in s.ws.sent if e['type']=='response.create'][-1]
-            assert response['tool_choice']=='none' and 'Питание кондиционера' in response['instructions']
+            assert response['tool_choice']=='none' and response['tools']==[]
+            assert response['conversation']=='none'
+            expected='Питание кондиционера '+('включено.' if state else 'выключено.')
+            assert response['input']==[{'type':'message','role':'user','content':[
+                {'type':'input_text','text':expected}]}]
             assert not s.can_configure_device()
         finally:await cleanup(original,board,manager)
     asyncio.run(run())

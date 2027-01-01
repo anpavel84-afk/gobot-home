@@ -175,7 +175,10 @@ ENUMS['audio_role'].add('timer_alarm')
 ENUMS['status'] |= {'unsupported','sent','decoded','presented'}
 ENUMS['status'] |= {'rendered','loading','unconfirmed'}
 ENUMS['status'].add('paused')
-ENUMS['name'].add('visual_request')
+ENUMS['name'].update({'visual_request', 'relay_action'})
+ENUMS['state'].update({'on','off'})
+ENUMS['desired_state'] = {'on','off'}
+BOOLEANS.update({'verified','changed','command_may_have_been_sent'})
 NUMBERS.add('decode_us')
 ENUMS['visual_type'] = {'image_card','image_gallery','info_card','timer_widget',
     'weather_card','status_card','music_card','rich_answer'}
@@ -222,6 +225,11 @@ CODES |= {'invalid_timer_arguments', 'invalid_timer_duration', 'timer_duration_s
     'timer_current_user_command_required', 'timer_duration_ambiguous', 'invalid_timer_action',
     'current_user_command_required', 'timer_target_source_mismatch', 'timer_duration_source_mismatch',
     'timer_action_not_executed', 'capability_disabled_by_owner', 'confirmed_user_command_required'}
+CODES |= {'relay_owner_permission_required','relay_turn_cancelled','relay_offline',
+          'relay_configuration_unavailable','relay_provider_rejected','relay_source_unavailable',
+          'relay_token_unavailable','relay_device_identity_mismatch','relay_switch_not_supported',
+          'relay_outcome_unconfirmed','relay_state_unconfirmed','relay_command_unconfirmed',
+          'relay_operation_conflict','relay_confirmed_user_command_required','relay_execution_unconfirmed'}
 CODES |= {'device_visual_protocol_missing','realtime_provider_error'}
 CODES |= {'native_image_failed','image_delivery_failed','native_image_receipt_missing'}
 CODES |= {'explicit_visual_request_required','visual_context_paused'}
