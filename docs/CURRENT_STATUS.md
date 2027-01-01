@@ -1,5 +1,36 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Кондиционер: локальный маршрут перед разговором — 1 января 2027
+
+Owner сообщил, что сохранил ключ через другой чат. Проверено: existing relay
+admin configured=true, region=eu. Реальный signed read-only token/details вызов
+подтвердил identity/status/switch_1, реле off; power commands этой проверки=0.
+Runtime перед исправлением: 5ca254c, ready, 0 active turns/voice streams.
+
+Обнаружен незавершённый WIP другого чата в realtime.py/skill_catalogue.py:
+фоновой обработчик использовал result.answer вместо ToolResult.text,
+вызывал response(instructions=...), несовместимый с Direct.response(), и содержал
+повреждённые русские строки. Оригиналы сохранены приватно на PLAN. Его намерение
+перенесено в Direct-session input path: локальная команда исполняется до обычного
+ответа без зависимости от model tool selection. Используются прежние
+mode_action_ack / response admission, а не новый голосовой тракт. Повторная ASR
+доставка не запускает вторую операцию. Expert input завершает локальное действие
+без CLI и сохраняет постоянный выбранный режим. Сохраняются turn/input/transport,
+Stop/mute, owner/Family fences, durable relay claim/readback, существующие квоты.
+
+Явные команды включи/выключи/отключи + разрешённое имя допускают запятую после
+глагола и вариант «комдей». Неоднозначные «ключи коней» и отдельное предложение
+«Россия. Включи…» не превращаются автоматически в power command. Отрицания,
+цитаты и условия сохраняют запрет. Подтверждение: «Питание кондиционера включено /
+выключено», без обещания температуры или физически подтверждённого HVAC.
+
+**35 targeted tests PASS** за 4.91s, fake provider/relay и временная SQLite:
+реальный native handler, automatic local input без function call, fast/expert,
+on/off/отключи, replay, запреты/Stop, неизвестный исход и source readback.
+Большой регресс и платные voice/CLI пробы не выполнялись. Новый кандидат на
+момент записи ещё не установлен; после guarded установки требуется ручная
+голосовая/физическая приёмка. Firmware и секреты не публикуются.
+
 ## Tuya relay: привязка подтверждена, серверный кандидат — 1 января 2027
 
 **Установка после проверок:** runtime **6ea7c7c6ac5d13d156df4b43f45a1a23f85f53b2**

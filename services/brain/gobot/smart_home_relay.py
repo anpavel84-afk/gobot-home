@@ -205,7 +205,7 @@ class RelayService:
 
 def relay_reply(evidence):
     if evidence.get('verified'):
-        return 'Реле кондиционера '+('включено.' if evidence['state'] == 'on' else 'выключено.')
+        return 'Питание кондиционера '+('включено.' if evidence['state'] == 'on' else 'выключено.')
     if evidence.get('command_may_have_been_sent'):
         return 'Команда реле отправлялась, но новое состояние не подтверждено. Автоматически повторять её не буду.'
     return {'relay_owner_permission_required': 'Управление этим реле не разрешено для текущего пользователя или устройства. Команда не отправлена.',

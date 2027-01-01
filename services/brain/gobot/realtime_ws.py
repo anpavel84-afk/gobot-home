@@ -1390,6 +1390,8 @@ class DirectSession(NativeSession):
                 or input_epoch != self._input_gate_epoch or transport_epoch != self.transport_epoch):
             return
         await super().input_text(turn, text)
+        if await self.local_relay_input(turn):
+            return
         if turn.req and turn.query == text and not turn.local_control:
             self.memory_flow.accepted_question(turn)
         if turn is self.current and self.selected_mode == 'fast':
@@ -1397,6 +1399,54 @@ class DirectSession(NativeSession):
                 self.memory_flow.cancel()
             else:
                 await self.memory_flow.on_input(turn)
+
+    async def local_relay_input(self, turn):
+        """A real relay request is a local action, not a model-selected topic."""
+        from .quick_intents import resolve_quick
+        from .smart_home_relay import CAPABILITY
+        quick = resolve_quick(turn.query)
+        if not quick or quick.slots.get('capability') != CAPABILITY:
+            return False
+        if getattr(turn, 'relay_action_handled', False):
+            return True
+        command, revision = turn.query, turn.input_revision
+        epoch, transport = self._input_gate_epoch, self.transport_epoch
+        selected_mode = self.selected_mode
+        def current():
+            return (turn is self.current and not turn.cancelled and not turn.local_control
+                and self.ready and self.attached and not self.closed and not self._closing
+                and not self.muted and not self._stop_count
+                and epoch == self._input_gate_epoch and transport == self.transport_epoch
+                and turn.query == command and turn.input_revision == revision
+                and self.selected_mode == selected_mode)
+        if not current():
+            return True
+        turn.relay_action_handled = True
+        turn.mode_action_handled = True
+        turn.mode_action_ack = None
+        self.emit('tool_status', status='running', tool='relay', capability=CAPABILITY)
+        slots = {**quick.slots, 'intent':quick.intent, 'status':quick.status, 'reason':quick.reason}
+        self.manager.journal.session_event(self, 'B', 'tool_request',
+            {'name':'relay_action', 'arguments':{'desired_state':slots.get('desired_state')},
+             'route':'local_transcript'})
+        try:
+            result = await asyncio.to_thread(self.manager.brain.tools.execute,
+                quick.executor, self.settings_request(command, turn.id), slots,
+                is_current=lambda: current() and self.can_configure_device() and self.timer_scope_authorized())
+            output = {'text':result.text, 'evidence':result.evidence,
+                      'executed':(result.evidence or {}).get('executed') is True}
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            output = {'text':'Не удалось подтвердить состояние реле кондиционера. Автоматического повтора нет.',
+                      'executed':False, 'error':'relay_execution_unconfirmed'}
+        self.manager.journal.session_event(self, 'B', 'tool_result',
+            {'name':'relay_action', 'result':output})
+        if current():
+            turn.mode_action_ack = output
+            self.emit('tool_status', status='completed' if output['executed'] else 'blocked',
+                      tool='relay', executed=output['executed'])
+        return True
 
     async def voice_mode_control(self, turn, text):
         from .direct_mode_control import direct_mode_intent
@@ -2220,6 +2270,11 @@ class DirectSession(NativeSession):
                     turn = await self.new_turn(data['item_id'], text)
                     if turn.local_control:
                         return  # A mode/Stop command is never an expert task.
+                    if getattr(turn, 'relay_action_handled', False):
+                        self.require_input_gate(input_epoch)
+                        await self.admission(explicit_wake=True)
+                        await self.response()
+                        return  # Household command retains the selected expert, without CLI.
                     self.require_input_gate(input_epoch)
                     if await self.timers.local_input(turn):
                         return  # Local actions never consume CLI quota or alter expert selection.
