@@ -3119,4 +3119,10 @@ operation dedup. Произвольные URL, команды, все устро
 семейных профилей голосовая модель не назначает. Неизвестная нагрузка розетки
 требует уточнения до первой проверки включения; discovery/read-only не меняет
 питание. Токены только в existing private encrypted storage, не transcript/Git.
-Фактический этап: read-only discovery, управления/voice E2E ещё нет; см. CURRENT_STATUS.
+Последующий Owner переносит выбранное реле в Tuya/Smart Life. Cloud enrollment
+подтверждается actual account/device rows в нужном account data center; сам QR
+или Online в LAN не считаются разрешением. Server-owned single-relay binding
+использует switch_1 Boolean и DPAPI, сохраняет durable operation claim до
+отправки; timeout никогда не даёт автоматического повтора и подтверждённого
+успеха. Native input/transport/Family fences сохраняются. Фактическая установка,
+configured credentials и voice/physical E2E проверяются отдельно; см. CURRENT_STATUS.

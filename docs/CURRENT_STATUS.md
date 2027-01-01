@@ -1,5 +1,69 @@
 # GoBot Home — единый паспорт фактического состояния
 
+## Tuya relay: привязка подтверждена, серверный кандидат — 1 января 2027
+
+После переноса выбранного Owner реле в новое приложение и выбора **Central Europe**
+штатная QR-авторизация завершилась: после Search подтверждены **1 app account /
+1 linked device**, **Interruptor mini Módulo Paralelo 1CH 16A**, Online, category kg.
+Device Debugging подтверждает Boolean **switch_1**. Идентификаторы, credentials,
+адреса и account codes не публикуются. Старый EKAZA account имел Argentina;
+Owner уточнил новый account region как Казахстан/Россия. Америка не должна
+подставляться по физическому местонахождению PLAN. Это подтверждённая привязка
+provider, **не** голосовое управление и не доказательство физической работы HVAC.
+
+Реализован серверный кандидат smart_home_relay.py: только один разрешённый
+switch_1, фиксированный allowlist Tuya endpoints, TLS, стандартная подписанная
+авторизация, ограниченные ответы/таймауты, без retries. Windows DPAPI config
+отделён от модели; identity платы разрешается сервером в existing owner admin.
+relay_operations в существующей SQLite сохраняет claim ДО обращения к provider,
+reconnect/replay/неопределённый исход не повторяют команду. Успех требует
+provider state readback; это не акустическая/физическая приёмка кондиционера.
+
+Native B gobot_tool сверяет просьбу с исходным транскриптом; callback проверяет
+current turn, input/transport epoch, Stop/mute, owner device permission и Family
+scope до side effect. Новый owner-only /sophia/settings/relay/ использует прежнюю
+admin boundary; configure сначала выполняет только read-only identity/state
+проверку и затем сохраняет ключ зашифрованно, без power commands.
+Без конфигурации сохраняется честный unavailable. A/C не объявляются принятыми
+для нового управления; интеграция expert-local relay остаётся отдельной проверкой.
+
+Проверки: **259 tests + 118 subtests PASS** (relay transport/service, старые
+named aliases/catalogue/behavior guards), **81 PASS** (admin/security/panel,
+Realtime WS и Live native), **5 PASS** реального native handler с fake relay:
+две равнозначные команды, replay, выдуманный аргумент модели, отрицание и запрет
+owner guard. Полный pytest был запущен и остановлен после начальной части;
+полным регрессионным PASS это не считается. Все пробы бесплатные, без устройств.
+Последний read-only runtime: bd3ac45541b7e8d7e06fc0250a386195a8cf3567, ready,
+0 active turns/voice streams. Кандидат на момент этой записи не установлен,
+ключ Tuya не считан/не сохранён, реальных power commands=0, firmware без изменений.
+
+## EKAZA: QR не завершает привязку — 1 января 2027
+
+Owner повторно сканировал QR штатным приложением EKAZA и сообщил об исчезновении
+кода без подключения. Проверка существующего cloud project после закрытия QR
+и Search: **0 app accounts / 0 linked devices**, Eastern America Data Center.
+Это не успешная авторизация управления. Новый QR без диагностики не предлагается.
+
+В Service API после полной загрузки подтверждены **6 authorized services**, включая
+IoT Core, Authorization Token Management и Smart Home Basic Service. Первоначальный
+ноль во время загрузки не был окончательным состоянием; новые разрешения не выдавались.
+OEM OAuth H5 не настроен: список Apps for Login Authorization пуст. Это отдельный
+механизм, не готовая форма входа EKAZA.
+
+Ранее выбранный Western America заменён на Eastern America с email-подтверждением
+приостановки старого региона; provider сообщает сохранение данных при suspension.
+Eastern выбран по стандартному соответствию Brazil, **но реальная страна аккаунта
+EKAZA и OEM mapping ещё не подтверждены**. Точное объяснение провала QR пока не
+установлено; несовместимость EKAZA нельзя объявлять доказанной. Следующий шаг —
+проверить Region именно app account, затем согласовать правильный способ привязки.
+Не требуется сброс реле, удаление устройств из Alexa или повторное сопряжение
+без отдельного обоснования. Local key целевого реле не получен; реальных power
+commands=0. Сервер/прошивка/квоты не менялись, прежние WIP сохранены.
+
+Официальные условия привязки и соответствия региона:
+https://developer.tuya.com/en/docs/iot/link-devices?id=Ka471nu1sfmkl
+и https://developer.tuya.com/en/docs/iot/oem-app-data-center-distributed?id=Kafi0ku9l07qb.
+
 ## «Кондей/кондиционер» и LAN Tuya — 31 декабря 2026, уточнение
 
 Основное имя исправлено на **Кондиционер**, target capability

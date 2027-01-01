@@ -413,6 +413,8 @@ def attach_sophia_panel(app, main_root, *, client_factory=httpx.AsyncClient,
     from .sophia_admin import attach_sophia_admin
     admin_service = attach_sophia_admin(app, root, authenticate=admin_authenticate,
                                         runtime_status=admin_runtime_status)
+    from .smart_home_admin import attach_relay_admin
+    attach_relay_admin(app, root, authenticate=admin_authenticate, admin_service=admin_service)
 
     @app.post('/api/sophia/control')
     async def control(request: Request):

@@ -16,6 +16,8 @@ class LocalTools:
         self.memory=memory;self.timer_targets={};self.target_lock=threading.Lock()
         from .timer_service import TimerService
         self.timers=TimerService(memory)
+        from .smart_home_relay import RelayService
+        self.relay=RelayService(memory)
     @staticmethod
     def timer_scope(req):
         return (req.device_id,req.conversation_id,req.profile_epoch,req.client_id)
@@ -74,6 +76,12 @@ class LocalTools:
             answer=execute(slots)
             return ToolResult(answer,evidence={'method':'local_utility','verified':True,'canonical_answer':answer})
         if tool=='skill_readiness':
+            from .smart_home_relay import CAPABILITY, RelayError, relay_reply
+            if slots.get('capability')==CAPABILITY:
+                try:result=self.relay.execute(req,slots.get('desired_state'),is_current=is_current)
+                except RelayError:result={'method':'tuya_relay','executed':False,'verified':False,
+                    'abstained':True,'reason':'relay_configuration_unavailable'}
+                if result is not None:return ToolResult(relay_reply(result),evidence=result)
             from .skill_catalogue import unavailable_text
             return ToolResult(unavailable_text(slots.get('category'),slots.get('capability')),evidence={'abstained':True,'verified':False,
                 'method':'capability_registry','reason':slots.get('reason') or 'adapter_not_connected',
